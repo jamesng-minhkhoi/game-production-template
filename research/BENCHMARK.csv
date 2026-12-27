@@ -1,1 +1,1 @@
-evidence_id,title,studio,platform,storefront,observed_date,version,decision_family,closeness_0_3,studio_0_2,relevance_0_3,quality_recency_0_2,evidence_grade,source_url,observation,performance_signal,limitation
+evidence_id,kind,title,studio,platform,storefront,observed_date,version,decision_family,closeness_0_3,studio_0_2,relevance_0_3,quality_recency_0_2,evidence_grade,source_url,observation,performance_signal,limitation

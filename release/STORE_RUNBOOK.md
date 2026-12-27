@@ -2,11 +2,24 @@
 Status: TEMPLATE
 ## Research and prepare
 Recheck current store SDK/build/signing/device requirement, package/bundle uniqueness, trademark/public conflict screen and actual console identity. Use exact owner-approved account/team/app. No sign-in secret in chat. No creation in unrelated accounts, no duplicate records due to name change. Confirm current fee program and terms/associated accounts; accept legal terms only by owner. Scope countries and languages explicitly; check licenses, local ratings, privacy/data safety, consent, ads, deletion/support, accessibility, export compliance, reviewer access and billing/SDK policies. Verify device availability (desktop/headset form factors can be enabled without a native port); don't inadvertently support untested form factors. Identify applicable new Play account testing gates.
+## Things that take days
+Check each one in the first week, start what can be started, and put the open ones on the owner's board. Look up the current rule; these were seen in 2026.
+
+| Item | Why early |
+|---|---|
+| Google Play personal account made after 13 November 2023 | Needs a closed test with at least 12 testers who stay joined for 14 days in a row before a public release can be requested, then a review of about a week. Google also asks what testers did and what changed. Find testers before the build is ready, in countries where the test is open and with accounts that are on the list |
+| Countries that need a game licence or local rating | Decide which to leave out; the same limit then applies to testers there |
+| Company or personal account, tax, bank, trader status | Only the owner can do these |
+| Payment service, adverts account, data deletion page, support address | Purchases often stay switched off until all are linked and approved |
+| Products for sale | Reviewed together with the app; ids and contents cannot be changed freely later |
+| Licences for music, fonts and engine | Must cover the app, the trailer and social posts |
+
 ## Build and upload
 Reproducible signing, qualified toolchain, correct bundle ID/record/version/build. Owner handles sensitive auth, contracts, spend and release authorization. App Store Connect record needed before upload; normal Xcode Organizer upload can serve internal/external TestFlight and review without API keys. Internal Only builds can't go to external testers/review. Prefer narrow credential scope; Apple team API keys span apps. TestFlight invite/install/version and actual signed-device smoke; Play Internal/Closed testing install and signed bundle smoke. Build upload != processing != installed != released.
 ## Commerce
 Verify sandbox IAP, complete/cancel/pending/restore/refund/replay, ads test mode, consent/decline/no-fill, grant exactly once, server receipt and SSV; verify environment isolation. Draft SKUs, entitlement/price localization. Production provider linkage/app-ads.txt/privacy/support reachability, payment/approval/AdMob readiness and genuine settlement reports separately; do not block beta on live ad readiness; activate live ads only after approved readiness and release. No real purchase/ad testing that incurs unapproved costs.
 ## Submission
+Gate GR first, on the exact build. Withdrawing a submission to change the build puts the game at the back of the queue and can detach its products.
 Make store pictures and video in the last maturity round, after VA1, FX2 and UI2 have passed on the final look; gate GM then checks them (row MK2). The owner approves them on the design board before upload. Repeat this check for every later update. Prefer a release in a few countries first, with go and stop numbers written down before it starts.
 Use CREATIVE_PACK and asset manifest to ensure actual icon and screenshots, store preview and listing copy, localized exports, privacy/data safety, ratings, reviewer guidance, accessible support and stable privacy/delete URLs. Use exact device/slot dimensions from current docs and console. No misleading contents. Capture console status, warnings and blockers without secrets. Separate beta, submission-ready, review approval, actual public release. No auto-release absent owner approval. First Play production release cannot percentage-rollout; Apple phased rollout for updates, not initial installs. Controlled launch via named storefronts, signed beta and agreed acquisition caps.
 ## Marketing assets and handoff

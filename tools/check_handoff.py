@@ -1,122 +1,355 @@
 #!/usr/bin/env python3
 """Structural check only; never claims real device/store/quality validation."""
-import argparse, csv, pathlib, sys
+import argparse, csv, datetime, json, pathlib, re, sys
 root=pathlib.Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser()
-p.add_argument("--stage", choices=["template","handoff","content","release"], default="template")
+p.add_argument("--stage", choices=["template","concept","handoff","content","release","live"], default="template")
 stage=p.parse_args().stage
-required=["START_HERE.md","AGENTS.md","CLAUDE.md","CLAUDE_START_PROMPT.md","research/RESEARCH_PROTOCOL.md","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","spec/PRODUCT_BRIEF.md","spec/GAME_DESIGN.md","spec/HUD_UI_BIBLE.md","spec/ART_ASSET_BIBLE.md","spec/SOUND_MUSIC_BIBLE.md","spec/ECONOMY_MONETIZATION.md","spec/TECH_ARCHITECTURE.md","creative/CREATIVE_PACK.md","creative/ASSET_MANIFEST.csv","creative/AUDIO_CUE_MANIFEST.csv","creative/STORYBOARD.csv","creative/SOCIAL_COPY.md","release/STORE_RUNBOOK.md","qa/QA_GATES.md","qa/MATURITY_LOOP.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_SCORECARD.csv","qa/ROUND_LOG.csv","spec/GAME_FEEL.md","spec/OWNER_INTAKE.md","research/LESSONS.md","qa/GATE_REPORT.csv"]
+SPEC=["PRODUCT_BRIEF","GAME_PROFILE","GAME_DESIGN","GAME_FEEL","HUD_UI_BIBLE","ART_ASSET_BIBLE","SOUND_MUSIC_BIBLE","ECONOMY_MONETIZATION","TECH_ARCHITECTURE","OWNER_INTAKE","PLAN_BUDGET"]
+required=["START_HERE.md","AGENTS.md","CLAUDE.md","CLAUDE_START_PROMPT.md",*[f"spec/{s}.md" for s in SPEC],
+ "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md",
+ "creative/CREATIVE_PACK.md","creative/ASSET_MANIFEST.csv","creative/AUDIO_CUE_MANIFEST.csv","creative/STORYBOARD.csv","creative/SOCIAL_COPY.md",
+ "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv",
+ "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json"]
+master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","GAP1"]
+# Rows that a kind of game can make meaningless. Keep the same list in spec/GAME_PROFILE.md.
+NA_OK={"FM4","CF2","CF3","CH1","DP1","DP2","DP3","DP4","DP5","DP6","DP7","ST1","RT1","RT2","RT3","RT4","RT5","MK4","MN1","MN2","MN3","MN4"}
+PROCESS={"AU3","MN1","MN2","FM3","FX1","UI1","UI4","UI5","UI6","LC2","PF1","PF2","MK2","MK4","GAP1"}
+SCORED_SLICE={"VA1","VA4","FX2","UI2","AU2"}
+GR_CHECKS=["CHANGES_SINCE_ROUND","CLEAN_INSTALL","OFFLINE_START","SLOW_SERVICES","UPDATE_KEEPS","INTERRUPT","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","STORE_MATCH","MEASURES_ARRIVE","WAY_BACK"]
+GR_NA={"SLOW_SERVICES","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","MEASURES_ARRIVE"}
+KINDS={"game","official","talk","review","own_test"}
+TODAY=datetime.date.today()
 errors=[]
+def bad(text):
+    if text not in errors: errors.append(text)
 for path in required:
     f=root/path
-    if not f.is_file() or not f.stat().st_size: errors.append("Missing/empty "+path)
+    if not f.is_file() or not f.stat().st_size: bad("Missing/empty "+path)
+
+# ---------- small helpers ----------
 def rows(path):
     f=root/path
     if not f.is_file(): return []
-    with f.open(newline="",encoding="utf-8") as inp: return [{k:(v or "") for k,v in r.items() if k} for r in csv.DictReader(inp)]
+    with f.open(newline="",encoding="utf-8") as inp: return [{k:(v or "").strip() for k,v in r.items() if k} for r in csv.DictReader(inp)]
+def ids(text): return [e.strip() for e in text.replace(";",",").split(",") if e.strip()]
+def date(text):
+    try: return datetime.date.fromisoformat(text)
+    except ValueError: return None
+def number(text):
+    """Reads 40, 40%, 4.5 and 1,000. Anything else is None."""
+    text=text.strip().rstrip("%").strip()
+    if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?",text): text=text.replace(",","")
+    try: return float(text)
+    except ValueError: return None
+def inside(path,folder):
+    """A real path strictly inside folder, or None."""
+    if not path: return None
+    f,top=(root/path).resolve(),(root/folder).resolve()
+    return f if top in f.parents and f.exists() else None
+SIGNS={".png":b"\x89PNG",".jpg":b"\xff\xd8",".jpeg":b"\xff\xd8",".wav":b"RIFF",".ogg":b"OggS",".mp4":b"ftyp",".mov":b"ftyp",".m4a":b"ftyp"}
+def genuine(f):
+    """Not empty, and pictures, sounds and videos really are what their name says."""
+    if not f.is_file() or not f.stat().st_size: return False
+    sign=SIGNS.get(f.suffix.lower())
+    with f.open("rb") as inp: start=inp.read(16)
+    return not sign or sign in start[:12]
+def evidence(path):
+    f=inside(path,"qa/evidence")
+    if not f: return False
+    return genuine(f) if f.is_file() else any(genuine(x) for x in f.rglob("*") if x.is_file())
+def profile_answer(name):
+    f=root/"spec/GAME_PROFILE.md"
+    found=re.search(r"\*\*"+re.escape(name)+r":\*\*(.*)",f.read_text(encoding="utf-8") if f.is_file() else "")
+    return found.group(1).replace("`","").strip().rstrip(".").casefold() if found else ""
+MODULES={"online":"Online with other people","children":"Children are likely players","user_content":"Players make things others can see","paid_once":"Costs money to download","adverts":"Shows adverts"}
+def uses(module): return bool(re.match(r"yes\b",profile_answer(MODULES[module])))
+def platforms(): return [w.strip() for w in re.split(r"[,;/&+]|\band\b",profile_answer("Platforms at launch")) if w.strip()]
+def check_profile():
+    check_filled("spec/GAME_PROFILE.md")
+    if not platforms() or any(x not in {"ios","android"} for x in platforms()): bad("Platforms at launch must be iOS, Android or both; found: "+(", ".join(platforms()) or "nothing"))
+    for m,question in MODULES.items():
+        if not re.match(r"(yes|no)\b",profile_answer(question)): bad("Answer yes or no in GAME_PROFILE: "+question)
+
 cards=rows("qa/MATURITY_SCORECARD.csv")
-master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","GAP1"]
+questions=rows("research/QUESTIONS.csv")
+decisions=rows("research/DECISIONS.csv")
+bench=rows("research/BENCHMARK.csv")
+rounds=rows("qa/ROUND_LOG.csv")
+plan=rows("release/LIVE_PLAN.csv")
+module_rows=rows("qa/MODULE_ROWS.csv")
+kind={r["evidence_id"]:r["kind"] for r in bench}
+locked={d["decision_id"] for d in decisions if d["status"]=="LOCKED" and d["decision_id"]}
+silent=any(d["status"]=="LOCKED" and d["decision_family"].casefold()=="owner" and d["chosen_value"].startswith("SILENT") for d in decisions)
+def names_locked(text): return bool(locked & set(re.findall(r"[\w-]+",text)))
 for c in master:
-    if c not in {r.get("check_id") for r in cards}: errors.append("Maturity row removed: "+c)
-NA_OK={"CH1","DP4","DP5","DP6","ST1","MK4","MN1","MN2","MN3","MN4"}
-PROCESS={"AU3","MN1","MN2","FM3","FX1","UI1","UI4","UI5","UI6","LC2","PF1","PF2","MK2","MK4","GAP1"}
-def has_files(p):
-    f=root/p
-    return bool(p.strip()) and (f.is_file() or (f.is_dir() and any(x.is_file() for x in f.rglob("*"))))
-if stage!="template":
-    known={r["evidence_id"] for r in rows("research/BENCHMARK.csv")}
-    for r in cards:
-        if r["status"]=="NOT_APPLICABLE" and r["check_id"] not in NA_OK: errors.append("This row can never be NOT_APPLICABLE: "+r["check_id"])
-        if r["check_id"] in PROCESS and r["reference_value"]=="PROCESS": continue
-        for e in r["reference_evidence_ids"].replace(";",",").split(","):
-            if e.strip() and e.strip() not in known: errors.append("Unknown evidence "+e.strip()+" in "+r["check_id"])
-        if r.get("status")=="NOT_APPLICABLE":
-            if not (r.get("open_finding") or "").strip(): errors.append("NOT_APPLICABLE without a reason: "+r["check_id"])
-        elif not all((r.get(k) or "").strip() for k in ["floor","reference_value","reference_evidence_ids"]): errors.append("Maturity target not set from references: "+r["check_id"])
-    bench=rows("research/BENCHMARK.csv")
-    titles={r.get("title","").strip().casefold() for r in bench if r.get("title","").strip()}
-    if len(titles)<20: errors.append("Fewer than 20 distinct benchmark titles; verify relevant coverage per decision manually")
-    for r in bench:
-        if not all(r.get(k,"").strip() for k in ["evidence_id","title","studio","observed_date","decision_family","source_url","observation","limitation"]): errors.append("Incomplete benchmark row")
-    evid={r.get("evidence_id") for r in bench}
-    d=rows("research/DECISIONS.csv")
-    if not d: errors.append("No material decisions")
-    for r in d:
-        id=r.get("decision_id","")
-        if r.get("status") not in {"LOCKED","HYPOTHESIS"}: errors.append("Unresolved decision "+id)
-        if not all(r.get(k,"").strip() for k in ["decision_id","chosen_value","alternatives","evidence_ids","reasoning","acceptance_check"]): errors.append("Incomplete decision "+id)
-        for ref in r.get("evidence_ids","").replace(";",",").split(","):
-            if ref.strip() and ref.strip() not in evid: errors.append("Unknown evidence "+ref+" in "+id)
-    for path in required:
-        if path.startswith("spec/" if stage!="release" else ("spec/","creative/","release/")) and path.endswith(".md") and (root/path).is_file():
-            data=(root/path).read_text()
-            if "Status: TEMPLATE" in data or "TBD" in data: errors.append("Unfilled template "+path)
-REAL={"recorded","licensed_music","commissioned","ai_licensed"}
-def check_sources(cues):
-    for r in cues:
-        if r.get("status")=="NOT_APPLICABLE": continue
-        id=r.get("cue_id","")
-        if r.get("source_type","").strip() not in REAL: errors.append("Sound is not a real recording or licensed music: "+id)
-        if not r.get("license_or_provenance","").strip() or not r.get("source_url","").strip(): errors.append("Sound without licence or source page: "+id)
-def check_score(r):
-    id=r["check_id"]
-    who,by=(r.get("reviewer") or "").strip(),(r.get("builder") or "").strip()
-    if not who or not by or who.casefold()==by.casefold(): errors.append("Score must come from a named reviewer who is not the builder: "+id)
-    try: ok=float(r.get("reviewer_score") or 0)>=8
-    except ValueError: ok=False
-    if not ok: errors.append("Independent score below 8: "+id)
-def check_first_level():
-    yes=[r for r in rows("qa/GATE_REPORT.csv") if r.get("gate_id")=="GS" and r.get("check_id")=="OWNER_YES"]
-    if not yes: errors.append("First level: no OWNER_YES row in GATE_REPORT")
-    for r in yes:
-        video=root/r["evidence_path"]
-        if r["status"]!="PASS" or not r["observed"].strip() or not r["observed_date"].strip(): errors.append("First level: the owner's yes needs status PASS, date and own words")
-        if video.suffix.lower() not in {".mp4",".mov"} or not video.is_file(): errors.append("First level: evidence must be the video file the owner saw")
-if stage=="content":
-    check_first_level()
-    for r in cards:
-        if r["check_id"] in {"VA1","VA4","FX2","UI2","AU2"}: check_score(r)
-        if r["check_id"] in {"AU3","UI5","MN1","MN2","MN3"} and r["status"] not in {"PASS","NOT_APPLICABLE"}: errors.append("First level: not passed: "+r["check_id"])
-        if r["check_id"] in {"VA1","VA4","FX2","UI2","UI5","AU2","AU3","MN1","MN2","MN3"} and r["status"]!="NOT_APPLICABLE" and not has_files(r["evidence_path"]): errors.append("First level: no evidence file: "+r["check_id"])
-    cues=rows("creative/AUDIO_CUE_MANIFEST.csv")
-    if not cues: errors.append("No audio cue manifest rows")
-    check_sources(cues)
-if stage=="release":
-    check_first_level()
+    if c not in {r["check_id"] for r in cards}: bad("Maturity row removed: "+c)
+
+# ---------- gate report: rows are only ever added; the newest row of a check counts ----------
+def latest(gate):
+    newest={}
+    for r in rows("qa/GATE_REPORT.csv"):
+        if r["gate_id"]==gate: newest[(r["check_id"],r["platform"].casefold())]=r
+    return list(newest.values())
+def passed(r): return r["status"]=="PASS" and bool(date(r["observed_date"])) and evidence(r["evidence_path"])
+
+# ---------- filled documents ----------
+FORMS=json.loads((root/"tools/form_labels.json").read_text(encoding="utf-8")) if (root/"tools/form_labels.json").is_file() else {}
+def cells_of(line): return [c.strip() for c in line.strip().strip("|").split("|")]
+def check_filled(path,late=False):
+    """Every question of the blank form is still there and has an answer. What people add freely is not judged."""
+    f=root/path
+    data=f.read_text(encoding="utf-8") if f.is_file() else "TBD"
+    if "Status: TEMPLATE" in data or "TBD" in data: bad("Unfilled template "+path); return
+    form=FORMS.get(path,{"prompts":[],"tables":[]}); lines=data.split("\n")
+    for prompt in form["prompts"]:
+        at=next((n for n,l in enumerate(lines) if prompt in l),None)
+        if at is None: bad("Question removed from "+path+": "+prompt[:60]); continue
+        if re.search(r"\w{2}",lines[at].split(prompt,1)[1]): continue
+        after=next((l for l in lines[at+1:] if l.strip()),"")
+        same_level=re.match(r"\s*[-*] ",after) and len(after)-len(after.lstrip())<=len(lines[at])-len(lines[at].lstrip()) and lines[at].lstrip().startswith(("- ","* "))
+        if not after or re.match(r"##? ",after) or same_level or any(x in after for x in form["prompts"]): bad("Nothing written after \""+prompt[-60:]+"\" in "+path)
+    for table in form["tables"]:
+        at=next((n for n,l in enumerate(lines) if l.startswith("|") and cells_of(l)==table["header"]),None)
+        if at is None: bad("Table removed from "+path+": "+table["header"][0]); continue
+        body=[]
+        for l in lines[at+2:]:
+            if not l.startswith("|"): break
+            body.append(cells_of(l))
+        gone=[x for x in table["rows"] if x not in {c[0] for c in body}]
+        if table["free"]: gone=[f"at least {len(table['rows'])} rows are needed"] if len(body)<len(table["rows"]) else []
+        for x in gone: bad("Question removed from "+path+": "+x[:60])
+        for c in body:
+            if any(re.match(r"none\b\W*\w{3}",x,re.I) for x in c): continue # "none: why" explains the whole row
+            c+= [""]*(len(table["header"])-len(c))
+            empty=[h for h,x in zip(table["header"],c) if not x and (late or h!="Capture")]
+            if empty: bad("Empty cells in "+path+": "+c[0][:40]+" ("+", ".join(empty)+")")
+
+# ---------- research ----------
+def check_questions(loops):
+    measures={r["measure_id"] for r in plan if r["measure_id"]}
+    for loop in loops:
+        if loop not in {q["loop"] for q in questions}: bad("No research questions for loop "+loop)
+    for q in questions:
+        id=q["question_id"] or "(no id)"
+        if q["loop"] not in {"R0","R1","R2","R3","R4","R5"}: bad("Unknown research loop in "+id)
+        if q["status"] not in {"ANSWERED","TESTING","CONFIRMED","REFUTED","RETIRED"}: bad("Research question still open: "+id); continue
+        if q["status"]=="RETIRED":
+            if not all(q[k] for k in ["question","answer","what_changed"]): bad("Retired question without its answer and the reason: "+id)
+            continue
+        fact=q["type"]=="fact"
+        if q["type"] not in {"fact","judgement"}: bad("Question type must be fact or judgement: "+id)
+        if not all(q[k] for k in ["question","decision_at_stake","evidence_for","answer"]) or (not fact and not all(q[k] for k in ["what_would_change_it","test_in_game"])): bad("Incomplete research question "+id)
+        plus,minus=ids(q["evidence_for"]),ids(q["evidence_against"])
+        for e in plus:
+            if e not in kind: bad("Unknown evidence "+e+" in "+id)
+        if fact:
+            if not any(kind.get(e) in {"official","own_test"} for e in plus): bad("A fact needs an official source or an own measurement: "+id)
+        else:
+            against=q["evidence_against"]
+            if against.startswith("NONE_FOUND:"):
+                if len(against)<25: bad("Say where you looked for the opposite: "+id)
+            elif not minus or any(e not in kind for e in minus): bad("No search for the opposite: "+id)
+            elif set(plus)&set(minus): bad("Same evidence for and against: "+id)
+            checked,last=number(q["sources_checked"]),number(q["last_changed_at_source"])
+            if q["confidence"] not in {"HIGH","MEDIUM","LOW"}: bad("No confidence given: "+id)
+            elif checked is None or last is None or last<1 or checked<last: bad("Source counts missing or impossible: "+id)
+            elif q["confidence"]!="LOW" and checked-last<2: bad("Stopped looking too early, or confidence must be LOW: "+id)
+            if q["status"] in {"CONFIRMED","REFUTED"} and not q["test_result"]: bad("Closed without a test result: "+id)
+            if stage in {"release","live"} and q["status"] in {"ANSWERED","TESTING"} and not (q["test_in_game"].startswith("LIVE:") and measures & set(re.findall(r"[\w-]+",q["test_in_game"][5:]))): bad("Answer never tested in the game, and no LIVE: measure from LIVE_PLAN named: "+id)
+        if q["status"]=="REFUTED" and not q["what_changed"]: bad("Refuted answer, but nothing changed because of it: "+id)
+        if stage!="concept" and q["decision_id"] not in {d["decision_id"] for d in decisions}: bad("Research question without a decision: "+id)
+        looked,again=date(q["last_looked"]),date(q["review_by"])
+        if not looked or looked>TODAY: bad("No real date of the last look: "+id)
+        if not again: bad("No date to look again: "+id)
+        elif stage=="live" and q["loop"]!="R5" and not q["test_in_game"].startswith("LIVE:"): pass # settled before release
+        elif again<TODAY: bad("Answer is out of date, look again: "+id)
+        elif looked and (again-looked).days>180: bad("Look again within 180 days: "+id)
+
+# ---------- gates ----------
+def check_concept():
+    got={r["check_id"]:r for r in latest("GC")}
+    for c in ["PROMISE","CORE_TEST","APPEAL","OWNER_GO"]:
+        r=got.get(c)
+        if not r: bad("Idea gate: missing check "+c); continue
+        if not passed(r): bad("Idea gate: no passing evidence for "+c)
+        if c=="OWNER_GO" and not r["observed"]: bad("Idea gate: the owner's own words are missing")
+        if c!="OWNER_GO" and not re.match(r"GO\b",r["observed"]): bad("Idea gate: result of "+c+" is not GO; only the owner may go on, with GO by owner and the risk")
+def check_scope():
+    if len([r for r in cards if r["check_id"].startswith("X")])<2: bad("Fewer than two scorecard rows (X...) for what this kind of game needs")
+    check_profile()
+    for r in module_rows:
+        if r["module"] in MODULES and uses(r["module"]) and r["check_id"] not in {c["check_id"] for c in cards}: bad("Scorecard lacks module row "+r["check_id"]+" ("+r["module"]+")")
+    advert_row=any(r["check_id"]=="MN2" and r["status"]!="NOT_APPLICABLE" for r in cards)
+    if advert_row!=uses("adverts"): bad("Row MN2 and the answer to \"Shows adverts\" in GAME_PROFILE do not agree")
+    process=PROCESS|{r["check_id"] for r in module_rows if r["process"]=="yes"}
+    allowed=NA_OK|{r["check_id"] for r in module_rows}|({"AU1","AU2","AU3"} if silent else set())
     for r in cards:
         id=r["check_id"]
-        if r.get("status")=="NOT_APPLICABLE": continue
-        if r.get("status")!="PASS": errors.append("Maturity not passed: "+id+" ("+(r.get("status") or "empty")+")"); continue
-        if not (r.get("our_value") or "").strip() or not (r.get("evidence_path") or "").strip(): errors.append("Maturity row lacks value or evidence: "+id)
-        elif not r["evidence_path"].startswith("qa/evidence/round-") or not has_files(r["evidence_path"]): errors.append("Maturity evidence must be captures or logs in qa/evidence/round-N: "+id)
-        if id in {"VA1","VA4","FX2","UI2","DP7","AU2","MK5"}:
-            if r["round"]!=(rows("qa/ROUND_LOG.csv") or [{"round":""}])[-1]["round"]: errors.append("Score is not from the latest round: "+id)
-            check_score(r)
-    rounds=rows("qa/ROUND_LOG.csv")
-    if len(rounds)<3: errors.append("Fewer than three maturity rounds logged")
-    for r in rounds:
-        if not all(r[k].strip() for k in ["date","build","sources_read","independent_reviewer","worst_gaps","player_visible_change"]) or len([g for g in r["games_compared"].split(";") if g.strip()])<3 or not has_files(r["captures_path"]): errors.append("Round log incomplete: round "+r["round"])
-    for r in rounds[-2:]:
-        if (r.get("new_critical") or "").strip()!="0" or (r.get("new_high") or "").strip()!="0": errors.append("One of the last two rounds still found critical or high gaps: round "+(r.get("round") or "?"))
-    assets=rows("creative/ASSET_MANIFEST.csv")
-    if not assets: errors.append("No final creative asset rows")
-    for r in assets:
-        if r.get("status")=="NOT_APPLICABLE": continue # require documented applicability review
-        if r.get("status")!="PASS": errors.append("Asset not passed: "+r.get("asset_id",""))
-        path=r.get("output_path","")
-        if not path or not (root/path).is_file(): errors.append("Missing actual output: "+path)
-        if not r.get("license_or_provenance") or not r.get("review_evidence"): errors.append("Missing provenance/review: "+r.get("asset_id",""))
-    cues=rows("creative/AUDIO_CUE_MANIFEST.csv")
-    if not cues: errors.append("No audio cue manifest rows")
-    check_sources(cues)
+        if r["status"]=="NOT_APPLICABLE":
+            if id not in allowed: bad("This row can never be NOT_APPLICABLE: "+id)
+            elif not names_locked(r["open_finding"]): bad("NOT_APPLICABLE needs the ID of a LOCKED decision: "+id)
+            continue
+        if (id in process or id.startswith("X")) and r["reference_value"]=="PROCESS" and r["floor"]: continue
+        for e in ids(r["reference_evidence_ids"]):
+            if e not in kind: bad("Unknown evidence "+e+" in "+id)
+        if not all(r[k] for k in ["floor","reference_value","reference_evidence_ids"]): bad("Maturity target not set from references: "+id)
+def check_research_base():
+    games=[r for r in bench if r["kind"]=="game"]
+    if len({r["title"].casefold() for r in games if r["title"]})<20: bad("Fewer than 20 distinct benchmark games; verify relevant coverage per decision manually")
+    for r in bench:
+        if r["kind"] not in KINDS: bad("Evidence kind must be game, official, talk, review or own_test: "+r["evidence_id"])
+        if not all(r[k] for k in ["evidence_id","title","studio","observed_date","decision_family","source_url","observation","limitation"]): bad("Incomplete benchmark row "+r["evidence_id"])
+    breadth={}
+    for r in games:
+        for f in ids(r["decision_family"]): breadth.setdefault(f.casefold(),set()).add(r["title"].casefold())
+    if not decisions: bad("No material decisions")
+    if decisions and not any(d["status"]=="LOCKED" and d["decision_family"].casefold() not in {"technical","legal","platform","owner"} for d in decisions): bad("No design decision is LOCKED on evidence")
+    for d in decisions:
+        id,fam=d["decision_id"],d["decision_family"].casefold()
+        if d["status"] not in {"LOCKED","HYPOTHESIS","REPLACED"}: bad("Unresolved decision "+id)
+        if not all(d[k] for k in ["decision_id","chosen_value","alternatives","reasoning","acceptance_check"]) or (fam!="owner" and not d["evidence_ids"]): bad("Incomplete decision "+id)
+        for e in ids(d["evidence_ids"]):
+            if e not in kind: bad("Unknown evidence "+e+" in "+id)
+        if d["status"]=="HYPOTHESIS" and stage=="release" and not any(q["decision_id"]==id and q["test_in_game"].startswith("LIVE:") for q in questions): bad("Still a guess at release, with no LIVE: question to test it: "+id)
+        if d["status"]!="LOCKED": continue
+        if fam in {"technical","legal","platform"}:
+            if not any(kind.get(e) in {"official","own_test"} for e in ids(d["evidence_ids"])): bad("A technical, legal or platform decision needs an official source or an own test: "+id)
+            continue
+        if fam=="owner":
+            if not re.search(r"OWNER \d{4}-\d\d-\d\d: *\S{2}",d["reasoning"]): bad("Owner decision needs the owner's words as OWNER YYYY-MM-DD: words: "+id)
+        elif len(breadth.get(fam,()))<5 and "COVERAGE_GAP:" not in d["reasoning"]: bad("Fewer than five games studied for decision "+id+"; write COVERAGE_GAP: and why, if fewer exist")
+REAL={"recorded","licensed_music","commissioned","ai_licensed"}
+def check_manifest(path,name,id_key):
+    """Returns the rows in use. NOT_APPLICABLE needs a decision, and something must be left."""
+    all_rows=rows(path); used=[]
+    for r in all_rows:
+        if r["status"]!="NOT_APPLICABLE": used.append(r)
+        elif not any(names_locked(v) for v in r.values()): bad(name+" set to NOT_APPLICABLE without the ID of a LOCKED decision: "+r[id_key])
+    if not used and not (name=="Sound" and silent): bad("No "+name.lower()+" rows in use in "+path)
+    return used
+def check_sources(cues):
+    live=any(d["status"]=="LOCKED" and d["decision_family"].casefold()=="owner" and "LIVE_SOUND" in d["chosen_value"] for d in decisions)
     for r in cues:
-        if r.get("status")=="NOT_APPLICABLE": continue
-        if r.get("status")!="PASS" or not r.get("device_test_evidence") or not r.get("license_or_provenance"): errors.append("Audio cue lacks verified proof: "+r.get("cue_id",""))
-        path=r.get("runtime_asset_path","")
-        if not path or not (root/path).is_file(): errors.append("Missing runtime audio output: "+path)
-    for gate in [*[f"G{i}" for i in range(6)],"GS","GM"]:
-        rs=[r for r in rows("qa/GATE_REPORT.csv") if r.get("gate_id")==gate]
-        if not rs or any(r["status"]!="PASS" or not has_files(r["evidence_path"]) for r in rs): errors.append("Gate lacks passing evidence: "+gate)
+        id=r["cue_id"]
+        if r["source_type"]=="live_play" and live: continue # sound the player makes, allowed by the owner
+        if r["source_type"] not in REAL: bad("Sound is not a real recording or licensed music: "+id)
+        page=r["source_url"]
+        if not r["license_or_provenance"] or not (page.startswith("http") or (page and (root/page).is_file())): bad("Sound without licence, or without source page or contract file: "+id)
+def check_score(r):
+    id,score=r["check_id"],number(r["reviewer_score"])
+    if not r["reviewer"] or not r["builder"] or r["reviewer"].casefold()==r["builder"].casefold(): bad("Score must come from a named reviewer who is not the builder: "+id)
+    if score is None or not 8<=score<=10: bad("Independent score below 8 (or not from 0 to 10): "+id)
+def check_slice():
+    yes=[r for r in latest("GS") if r["check_id"]=="OWNER_YES"]
+    if not yes: bad("First slice: no OWNER_YES row in GATE_REPORT")
+    for r in yes:
+        video=inside(r["evidence_path"],"qa/evidence")
+        if r["status"]!="PASS" or not r["observed"] or not date(r["observed_date"]): bad("First slice: the owner's yes needs status PASS, date and own words")
+        if not video or video.suffix.lower() not in {".mp4",".mov"} or not genuine(video) or video.stat().st_size<200_000: bad("First slice: evidence must be the video file the owner saw")
+def check_candidate(released=False):
+    """The exact store build (after release: the released one), on a real phone, for every launch platform. Returns the builds."""
+    builds=set()
+    for platform in platforms():
+        mine=[r for r in rows("qa/GATE_REPORT.csv") if r["gate_id"]=="GR" and r["platform"].casefold()==platform]
+        if not mine: bad("Release candidate: no checks for "+platform); continue
+        build=mine[-1]["build"]
+        if released:
+            out=[r for r in latest("G6") if r["platform"].casefold()==platform]
+            if not out or not out[-1]["build"]: bad("Gate lacks passing evidence: G6, with the released build, for "+platform); continue
+            build=out[-1]["build"]
+        builds.add(build)
+        if not build: bad("Release candidate: build number missing for "+platform)
+        newest={r["check_id"]:r for r in mine if r["build"]==build}
+        for c in GR_CHECKS:
+            r=newest.get(c)
+            if not r: bad(f"Release candidate: missing check {c} for {platform} build {build}"); continue
+            if r["status"]=="NOT_APPLICABLE" and c in GR_NA and names_locked(r["blocker"]): continue
+            if not passed(r) or not r["device_or_environment"]: bad(f"Release candidate: no passing evidence for {c} on {platform}")
+            elif re.search(r"simulator|emulator",r["device_or_environment"],re.I): bad(f"Release candidate: {c} on {platform} needs a real phone")
+    return builds
+
+# ---------- stages ----------
+if stage=="concept":
+    check_profile(); check_questions(["R0"]); check_concept()
+if stage in {"handoff","content","release"}:
+    check_concept(); check_scope(); check_research_base()
+    check_questions({"handoff":["R0","R1"],"content":["R0","R1","R2"],"release":["R0","R1","R2","R3","R4"]}[stage])
+    for path in required:
+        if path.endswith(".md") and path.startswith("spec/" if stage!="release" else ("spec/","creative/","release/")): check_filled(path,stage=="release")
+if stage=="content":
+    check_slice()
+    for r in cards:
+        id=r["check_id"]
+        if r["status"]=="NOT_APPLICABLE": continue
+        if id in SCORED_SLICE: check_score(r)
+        if id in SCORED_SLICE|{"CF1","FM3","AU3","UI5","MN1","MN2","MN3"}:
+            if r["status"]!="PASS": bad("First slice: not passed: "+id)
+            if not evidence(r["evidence_path"]): bad("First slice: no evidence file: "+id)
+    check_sources(check_manifest("creative/AUDIO_CUE_MANIFEST.csv","Sound","cue_id"))
+if stage=="release":
+    check_slice()
+    for r in cards:
+        id=r["check_id"]
+        if r["status"]=="NOT_APPLICABLE": continue
+        if r["status"]!="PASS": bad("Maturity not passed: "+id+" ("+(r["status"] or "empty")+")"); continue
+        if not r["our_value"]: bad("Maturity row lacks a measured value: "+id)
+        if not r["evidence_path"].startswith("qa/evidence/round-") or not evidence(r["evidence_path"]): bad("Maturity evidence must be captures or logs in qa/evidence/round-N: "+id)
+        if id in SCORED_SLICE|{"DP7","MK5"}:
+            if not rounds or r["round"]!=rounds[-1]["round"]: bad("Score is not from the latest round: "+id)
+            check_score(r)
+    if len(rounds)<3: bad("Fewer than three maturity rounds logged")
+    builders={r["builder"].casefold() for r in cards if r["builder"]}
+    for k in ("build","captures_path"):
+        if len({r[k] for r in rounds})<len(rounds): bad("Two maturity rounds share the same "+k)
+    when=[date(r["date"]) for r in rounds]
+    if None in when or when!=sorted(when): bad("Round dates are missing or not in order")
+    for r in rounds:
+        if not all(r[k] for k in ["build","sources_read","independent_reviewer","worst_gaps","player_visible_change"]) or len([g for g in r["games_compared"].split(";") if g.strip()])<3 or not evidence(r["captures_path"]): bad("Round log incomplete: round "+r["round"])
+        if builders=={r["independent_reviewer"].casefold()}: bad("Reviewer of round "+r["round"]+" also built the work")
+        if not ids(r["question_ids"]) or any(q not in {x["question_id"] for x in questions} for q in ids(r["question_ids"])): bad("Round without a known research question: round "+r["round"])
+    for r in rounds[-2:]:
+        if r["new_critical"]!="0" or r["new_high"]!="0": bad("One of the last two rounds still found critical or high gaps: round "+(r["round"] or "?"))
+    for r in check_manifest("creative/ASSET_MANIFEST.csv","Asset","asset_id"):
+        if r["status"]!="PASS": bad("Asset not passed: "+r["asset_id"])
+        f=inside(r["output_path"],".")
+        if not f or not genuine(f): bad("Missing actual output, or not the kind of file its name says: "+r["asset_id"])
+        if not r["license_or_provenance"] or not r["review_evidence"]: bad("Missing provenance/review: "+r["asset_id"])
+    cues=check_manifest("creative/AUDIO_CUE_MANIFEST.csv","Sound","cue_id"); check_sources(cues)
+    for r in cues:
+        if r["status"]!="PASS" or not r["device_test_evidence"]: bad("Audio cue lacks verified proof: "+r["cue_id"])
+        f=inside(r["runtime_asset_path"],".")
+        if r["source_type"]!="live_play" and (not f or not genuine(f)): bad("Missing runtime sound file: "+r["cue_id"])
+    nothing_sold=all(r["status"]=="NOT_APPLICABLE" for r in cards if r["check_id"] in {"MN1","MN2"})
+    for gate in ["G0","G1","GS","G2","GM","G3","G4","G5"]:
+        got=latest(gate)
+        if gate=="G3" and nothing_sold and got and all(r["status"]=="NOT_APPLICABLE" and names_locked(r["blocker"]) for r in got): continue
+        if not got or not all(passed(r) for r in got): bad("Gate lacks passing evidence: "+gate)
+    builds=check_candidate()
+    if any(r["build"] not in builds for r in latest("G5")): bad("G5 names another build than the release candidate")
+if stage in {"release","live"}:
+    if not plan: bad("LIVE_PLAN is empty")
+    for r in plan:
+        if not all(r[k] for k in ["measure_id","stage","measure","definition","go_value","stop_value","min_players","target_source"]): bad("LIVE_PLAN row incomplete: "+r["measure_id"])
+        for k in ["go_value","stop_value","min_players","observed_value","players_counted"]:
+            if r[k] and number(r[k]) is None: bad("Not a plain number in LIVE_PLAN: "+r["measure_id"]+" "+k+" \""+r[k]+"\"")
+        if (number(r["min_players"]) or 1)<=0 or number(r["min_players"])==0: bad("LIVE_PLAN needs a least number of players above 0: "+r["measure_id"])
+if stage=="live":
+    check_questions(["R5"]); check_candidate(released=True)
+    if not latest("G6") or not all(passed(r) for r in latest("G6")): bad("Gate lacks passing evidence: G6")
+    measured={r["stage"] for r in plan if r["observed_value"]}
+    if not measured: bad("Live: no measured results")
+    for r in plan:
+        id=r["measure_id"]
+        if r["stage"] not in measured: continue
+        if not r["observed_value"]: bad("Live: stage "+r["stage"]+" has no result for "+id); continue
+        need,count=number(r["min_players"]),number(r["players_counted"])
+        if r["decision"] not in {"GO","CHANGE","STOP","NOT_KNOWN_YET"}: bad("Live: no decision for "+id)
+        if count is None: bad("Live: player count missing for "+id)
+        elif need and count<need and r["decision"]!="NOT_KNOWN_YET": bad("Live: too few players to judge "+id)
+        go,stop,seen=number(r["go_value"]),number(r["stop_value"]),number(r["observed_value"])
+        if r["decision"]=="GO" and None not in (go,stop,seen) and (seen<go if go>=stop else seen>go): bad("Live: GO, but the go number was not reached: "+id)
+        if not date(r["observed_date"]) or not evidence(r["evidence_path"]): bad("Live: no date or evidence for "+id)
 print(f"Stage: {stage}; required files: {len(required)}; structural errors: {len(errors)}")
 for e in errors: print("- "+e)
 print("Structure only. Verify cohort relevance, evidence, quality, real builds and approvals independently.")

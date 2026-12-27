@@ -1,9 +1,15 @@
 # Reusable official source starting points (checked 2026-12-24)
 These sources seed research; they are not 20-game evidence. Recheck live rules per game, region and release date.
+## Ideas, stopping and launch stages (read 2026-12-27)
+- Supercell, ten learnings: stops games that players would not play for years, even well-made ones; judged mainly by return rate in beta; one game most leaders wanted to stop later succeeded; a fixed time limit for a first playable was dropped because it did not suit every game. https://supercell.com/en/news/10-learnings-10-years/7436/
+- a16z, limited launch: first test the core game and the technology, then return, growth and earnings; write the numbers for the next stage beforehand; a 30-day return needs a longer test than 30 days. Numbers there are for free games meant to last. https://a16z.com/mobile-game-soft-launch/
+- Rapid testing (RITE): fix a clear problem at once and test the fix with the next person. https://en.wikipedia.org/wiki/RITE_method
+- Google Play testing rule for new personal accounts: https://support.google.com/googleplay/android-developer/answer/14151465?hl=en
+These come from studios with large free games. They support the method (decide the numbers first, stop early, test with real people), not any target number for another kind of game.
 ## UI/art
 - Riot, gameplay visual clarity and prioritization: https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/
 - Riot VFX education: https://www.riotgames.com/en/artedu/visual-effects
-- For every new genre, inspect actual comparable HUD at first play, midcombat, upgrade, pause, failure and purchase, across multiple device aspect ratios. Record visual hierarchy, touch ergonomics, state feedback, menus, typography and readability. Don't clone another game's assets.
+- For every new genre, inspect actual comparable HUD at first play, the busiest moment, and every other state the game has, across multiple device aspect ratios. Record visual hierarchy, touch ergonomics, state feedback, menus, typography and readability. Don't clone another game's assets.
 ## Game audio
 - Supercell Audio Lab: https://supercell.com/en/news/sound-of-supercell/
 - Riot Sound Design: https://www.riotgames.com/en/artedu/sound-design

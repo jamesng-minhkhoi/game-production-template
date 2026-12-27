@@ -1,5 +1,5 @@
 # Lessons from finished and running games
-Read before writing any spec. Each lesson names what now prevents it. These are observations from real projects, not market proof.
+Read before writing any spec. Each lesson names what now prevents it. These are observations from real projects, not market proof. **Take the pattern, not the example:** the games named here had their own kind, and their details (fights, outfits, months of play) are not rules for yours. A new lesson goes into the rules only in neutral words that also make sense for a puzzle, a racing, an idle and a story game.
 
 | # | Game, date | What went wrong | Cause | Prevented by |
 |---|---|---|---|---|
@@ -32,3 +32,9 @@ Read before writing any spec. Each lesson names what now prevents it. These are 
 | L27 | same | Owner had to ask whether store art existed, then for new art with the big update, then for the old pictures to be replaced | Store art was treated as one job for the first release | MK2 for every update; "Every update" and "On the plan from day one" in CREATIVE_PACK |
 | L28 | same | Owner had to say that new store art must be shown before upload | Only the look of the game had an approval step | "Owner first" in CREATIVE_PACK; STORE_RUNBOOK |
 | L29 | same | Automatic tests played game sound while the owner was listening to music | Hidden test runs were not muted | AGENTS "screen or speakers" |
+| L30 | same | A version sent to both stores closed when its shop was opened before the payment service was ready; the review was cancelled and everything sent again | The exact store file was opened on a real phone only after it was submitted, and never without a connection | Gate GR: OFFLINE_START, SLOW_SERVICES |
+| L31 | template 1.5 | The owner warned that the template must not be fitted to one kind of game | Each lesson was written into the rules in the words of the game it came from; the checker even refused to let other kinds of game leave rows out | GAME_PROFILE; neutral wording; tests with eight kinds of game in `tools/test_checker.py` |
+| L32 | same | Research was done once and never opened again; guesses turned into facts | No question list, no search for the opposite, no date to look again | RESEARCH_LOOP and QUESTIONS.csv |
+| L33 | first game | The rule on 12 testers for 14 days, and a country closed to testers, came up when the build was already finished | Slow outside steps had no list and no start date | STORE_RUNBOOK "Things that take days" |
+| L34 | first game | Old portraits in the earlier style stayed in the game after the cast was redrawn | A change of look had no list of old pieces | FIRST_LEVEL_GATE "Afterwards" |
+| L35 | template 2.0 | The first checker could be satisfied by deleting failures, by emptied forms, or by any file as evidence | Rules were tested only with an honest project, never by someone trying to get round them | GATE_REPORT is a history; `BREAKS` in `tools/test_checker.py`; add every new trick there |

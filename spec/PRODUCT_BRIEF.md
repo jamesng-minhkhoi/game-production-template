@@ -9,6 +9,6 @@ Status: TEMPLATE
 - Play session length, retention/progression, difficulty, failure, return flow: TBD
 - Team/engine/asset budget constraints, production date assumptions: TBD
 - Release criteria, beta vs public, acquisition limits, required owner approvals: TBD
-- Planned amounts beside the three closest games, before any limit is locked: choices per run, enemy types, missions, minutes of play, languages, long-term goals: TBD
+- Planned amounts beside the three closest games, before any limit is locked: choices per unit of play, kinds of pressure, amount of content, minutes of play, languages, long-term goals: TBD
 - Content the lead may add without asking (see OWNER_INTAKE.md, question 9): TBD
 - Research/decision IDs and evidence limits: TBD

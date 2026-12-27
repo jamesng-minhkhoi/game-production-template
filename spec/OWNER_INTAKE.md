@@ -14,11 +14,12 @@ If an answer is still missing after the first message, write `ASSUMED: <safest c
 | 6 | Three games it should feel like, and three it must not look like | TBD |
 | 7 | Quality or date first? What may be cut if time runs out? | TBD |
 | 8 | Monthly spending limit, including the reviewer's usage credits | TBD |
-| 9 | May the lead add content (enemies, upgrades, missions, languages, effects) without asking, if it adds no cost, no paid power and no new kind of data? Recommended: yes | TBD |
+| 9 | May the lead add content (new challenges, upgrades, levels, languages, effects) without asking, if it adds no cost, no paid power and no new kind of data? Recommended: yes | TBD |
 | 10 | What must always be asked: spending, legal terms, public release, messages to people, deleting files. Anything else? | TBD |
 | 11 | How long should a player still find something new: days, months or years? Are ranked play, seasons, or playing against others wanted, now or later? | TBD |
 | 12 | Which picture, 3D and sound tools may be used, and which one takes over when the first runs out of credits? | TBD |
-| 13 | What do you want to see before it is built? Default: every new look, character and screen style; not fixes or balance | TBD |
-| 14 | Should there be rare weapons, outfits or looks to collect? May any of them add power, and may those be sold? How long should a free player need for the best one? Recommended: yes, weeks to months, and always possible for free | TBD |
+| 13 | What do you want to see before it is built? Default: every new look, character and screen style; not fixes or balance. If you do not answer, should the lead wait (default) or build the recommended look? | TBD |
+| 14 | Is this a game to finish, or one to return to for months? If to return: what may players collect or work towards for a long time, may any of it make them stronger, and may that be sold? Recommended for long games: always possible for free, in weeks to months | TBD |
+| 15 | How should it earn: purchases, ads, paid once, or not decided? If not decided, the lead recommends one from the closest games | TBD |
 
 The lead also checks free disk space (several builds need tens of GB), engine licence, SDK deadlines, and that the independent reviewer really answers, before promising any result.

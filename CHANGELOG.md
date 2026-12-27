@@ -1,4 +1,13 @@
 # Template changes
+## 2.0 (2026-12-27)
+Reason: the owner asked for gaps, further gates and research loops, and for a template that fits any kind of game. The old text and checker assumed an action game.
+- **Any kind of game:** new `spec/GAME_PROFILE.md` translates neutral words into each game's own. All files reworded. Rows without meaning can be left out with a LOCKED decision; at least two own rows (X...) are added. Five yes/no answers in the profile switch on extra rows from `qa/MODULE_ROWS.csv`: online, children, user_content, paid_once, adverts.
+- **Research loop:** `research/RESEARCH_LOOP.md` and `QUESTIONS.csv`, from idea to after release. Facts need one official source; judgements need a search for the opposite, a stop rule, a test in the game and a date to look again. BENCHMARK has a new column `kind`.
+- **New gates:** GC (idea) and GR (the exact store build on real phones, per platform). G6 is now checked. New checker stages `concept` and `live`; `release/LIVE_LOOP.md` and `LIVE_PLAN.csv`.
+- **Other:** list of slow store steps, `spec/PLAN_BUDGET.md`, safe keeping of keys, one list of owner points (silence is not a yes), private test uploads allowed before gate GS.
+- **Checker rewritten.** GATE_REPORT is a history with a new column `platform`; the newest row counts. Emptied forms, wrong file types and evidence outside `qa/evidence/` are refused. `tools/test_checker.py` runs eight kinds of game through every stage tries known ways to cheat, and tries honest variations that must pass. `tools/form_labels.json` lists every question of the blank forms, so a removed one is noticed; `tools/update_manifest.py` rebuilds it.
+- Projects started from 1.x: add the new columns and files before using the new checker.
+- Known limit: the checker sees structure, not truth. Invented text, a false date or one capture used for many rows still needs a reader who checks.
 ## 1.5 (2026-12-27)
 Reason: a check against the full list of what the owner had to correct by hand on the first game. Most of look, sound and content was already covered; collecting and store art upkeep were not.
 - New scorecard row MN4 (something rare to want, and a collection page). RT4 no longer forbids long prices for rare extras.

@@ -32,6 +32,16 @@ Stop a question when the last two independent sources did not change the answer 
 
 Set `loop` to the first loop in which the question was asked. `status` is `OPEN`, `ANSWERED`, `TESTING`, `CONFIRMED`, `REFUTED` or `RETIRED`. Retire an answered question that no longer matters (the feature is gone, the step is done) and give the reason in `what_changed`; keep the row.
 
+## Earning is researched too
+Every game answers at least one `judgement` question of the family `monetization` in R0 or R1, even if the answer is "it earns nothing". Typical questions, for the kind of game in the profile:
+- R0: how do the closest games earn, and what do their players pay for gladly or complain about?
+- R1: which offers fit this game, at what moment does the player first want each one, what is the free way, which adverts would harm play?
+- R2: do new players find the first offer, understand it and call it fair?
+- R4: what are the current store rules and fees on purchases, chances, adverts, consent and children (type `fact`)?
+- R5: which offer or advert do real players use, and does it cost us returning players?
+
+Write each chosen offer and advert as one row in `spec/OFFERS.csv`.
+
 ## What reopens an answer
 - its `review_by` date has passed (30 days for store rules, prices and SDKs; 90 days for the market; never more than 180 days after `last_looked`). Looking again means opening the sources again: set `last_looked`, and write in `what_changed` what is different, or `nothing` and which pages were opened. Moving the date without looking is a false record;
 - a test in the game or a real player contradicts it;

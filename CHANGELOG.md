@@ -1,4 +1,8 @@
 # Template changes
+## 2.2 (2026-12-27)
+Reason: the owner asked whether purchases and adverts are in the research gates. They were tested late, but nothing demanded research on how the game should earn.
+- `--stage handoff` needs a researched, LOCKED `monetization` decision for every game, and `spec/OFFERS.csv` with a reason, a free way and two similar games for each offer and advert.
+- Gate G3 has named checks. LIVE_PLAN has a column `area` and needs an `earning` measure when the game earns.
 ## 2.1 (2026-12-27)
 Reason: the owner asked whether store design and video are included. The instructions were, but the checker accepted one icon as the whole set.
 - `--stage release` now needs the full store set per platform, a promo video with storyboard, and the owner's recorded yes (G5, STORE_ART_YES).

@@ -10,7 +10,7 @@ required=["START_HERE.md","AGENTS.md","CLAUDE.md","CLAUDE_START_PROMPT.md",*[f"s
  "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md",
  "creative/CREATIVE_PACK.md","creative/ASSET_MANIFEST.csv","creative/AUDIO_CUE_MANIFEST.csv","creative/STORYBOARD.csv","creative/SOCIAL_COPY.md",
  "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv",
- "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json"]
+ "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json","spec/OFFERS.csv"]
 master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","GAP1"]
 # Rows that a kind of game can make meaningless. Keep the same list in spec/GAME_PROFILE.md.
 NA_OK={"FM4","CF2","CF3","CH1","DP1","DP2","DP3","DP4","DP5","DP6","DP7","ST1","RT1","RT2","RT3","RT4","RT5","MK4","MN1","MN2","MN3","MN4"}
@@ -194,6 +194,24 @@ def check_scope():
         for e in ids(r["reference_evidence_ids"]):
             if e not in kind: bad("Unknown evidence "+e+" in "+id)
         if not all(r[k] for k in ["floor","reference_value","reference_evidence_ids"]): bad("Maturity target not set from references: "+id)
+def sells(): return any(r["check_id"]=="MN1" and r["status"]!="NOT_APPLICABLE" for r in cards)
+def check_earning():
+    """How the game earns is researched like everything else, and every offer has a reason."""
+    money=[d for d in decisions if d["decision_family"].casefold()=="monetization" and d["status"]=="LOCKED"]
+    if not money: bad("No LOCKED decision of the family monetization (how the game earns, or why it does not)")
+    if not any(q["type"]=="judgement" and q["decision_family"].casefold()=="monetization" and q["decision_id"] in {d["decision_id"] for d in money} for q in questions): bad("No research question of the family monetization behind that decision")
+    offers=[r for r in rows("spec/OFFERS.csv") if r["status"]!="DROPPED"]
+    for kind_needed,on in (("purchase",sells()),("advert",uses("adverts"))):
+        have=any(r["kind"]==kind_needed for r in offers)
+        if on and not have: bad("OFFERS has no "+kind_needed+", but the game uses them")
+        if have and not on: bad("OFFERS has a "+kind_needed+", but the scorecard or profile says the game has none")
+    games={r["evidence_id"] for r in bench if r["kind"]=="game"}
+    for r in offers:
+        id=r["offer_id"] or "(no id)"
+        if r["kind"] not in {"purchase","advert"} or not all(r[k] for k in ["offer_id","name","what_player_gets","why_they_want_it","first_seen_when","price_or_reward","limit","free_way"]): bad("Offer incomplete: "+id)
+        if len(set(ids(r["reference_ids"]))&games)<2: bad("Offer needs at least two games that do something similar: "+id)
+        if r["decision_id"] not in locked: bad("Offer without a LOCKED decision: "+id)
+        if stage=="release" and (r["status"]!="PASS" or not r["store_ids"]): bad("Offer not tested, or without its store or advert unit name: "+id)
 def check_research_base():
     games=[r for r in bench if r["kind"]=="game"]
     if len({r["title"].casefold() for r in games if r["title"]})<20: bad("Fewer than 20 distinct benchmark games; verify relevant coverage per decision manually")
@@ -273,7 +291,7 @@ def check_candidate(released=False):
 if stage=="concept":
     check_profile(); check_questions(["R0"]); check_concept()
 if stage in {"handoff","content","release"}:
-    check_concept(); check_scope(); check_research_base()
+    check_concept(); check_scope(); check_research_base(); check_earning()
     check_questions({"handoff":["R0","R1"],"content":["R0","R1","R2"],"release":["R0","R1","R2","R3","R4"]}[stage])
     for path in required:
         if path.endswith(".md") and path.startswith("spec/" if stage!="release" else ("spec/","creative/","release/")): check_filled(path,stage=="release")
@@ -338,10 +356,14 @@ if stage=="release":
     for gate in ["G0","G1","GS","G2","GM","G3","G4","G5"]:
         got=latest(gate)
         if gate=="G3" and nothing_sold and got and all(r["status"]=="NOT_APPLICABLE" and names_locked(r["blocker"]) for r in got): continue
+        if gate=="G3":
+            for c in (["BUY_ONCE","CANCEL_PENDING","RESTORE_REFUND"] if sells() else [])+(["AD_PAYS_ONCE","NO_AD","CONSENT"] if uses("adverts") else []):
+                if c not in {r["check_id"] for r in got}: bad("Money gate G3: missing check "+c)
         if not got or not all(passed(r) for r in got): bad("Gate lacks passing evidence: "+gate)
     builds=check_candidate()
     if any(r["build"] not in builds for r in latest("G5")): bad("G5 names another build than the release candidate")
 if stage in {"release","live"}:
+    if (sells() or uses("adverts") or uses("paid_once")) and not any(r["area"]=="earning" for r in plan): bad("LIVE_PLAN has no measure of the area earning")
     if not plan: bad("LIVE_PLAN is empty")
     for r in plan:
         if not all(r[k] for k in ["measure_id","stage","measure","definition","go_value","stop_value","min_players","target_source"]): bad("LIVE_PLAN row incomplete: "+r["measure_id"])

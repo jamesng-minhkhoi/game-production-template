@@ -44,12 +44,13 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
         d = root / f"qa/evidence/round-{n}"; d.mkdir(parents=True); (d / "a.txt").write_text("log")
     (root / "qa/evidence/slice.mp4").write_bytes(VIDEO); (root / "icon.png").write_bytes(b"\x89PNG....."); (root / "tap.wav").write_bytes(b"RIFF....WAVE")
     ev = "qa/evidence/round-3/a.txt"; days = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
-    put(root, "research/BENCHMARK.csv", [dict(evidence_id=f"E{i}", kind="game" if i < 20 else "official", title=f"Title {i}", studio="S", observed_date=TODAY, decision_family="design;market", source_url="u", observation="o", limitation="l") for i in range(22)])
+    put(root, "research/BENCHMARK.csv", [dict(evidence_id=f"E{i}", kind="game" if i < 20 else "official", title=f"Title {i}", studio="S", observed_date=TODAY, decision_family="design;market;monetization", source_url="u", observation="o", limitation="l") for i in range(22)])
     dec = lambda id, family, value, why: dict(decision_id=id, decision_family=family, chosen_value=value, alternatives="b", evidence_ids="E1;E2", reasoning=why, acceptance_check="c", status="LOCKED")
-    put(root, "research/DECISIONS.csv", [dec("D1", "design", "a", "r"), dec("D2", "design", "a", "r"), dec("D3", "owner", "a", f"OWNER {TODAY}: yes please")] + ([dec("D4", "owner", "SILENT", f"OWNER {TODAY}: no sound")] if silent else []))
+    put(root, "research/DECISIONS.csv", [dec("D1", "design", "a", "r"), dec("D2", "design", "a", "r"), dec("D5", "monetization", "a", "r"), dec("D3", "owner", "a", f"OWNER {TODAY}: yes please")] + ([dec("D4", "owner", "SILENT", f"OWNER {TODAY}: no sound")] if silent else []))
     q = lambda i: dict(question_id=f"Q{i}", loop=f"R{i}", type="judgement", decision_family="design", question="q", decision_at_stake="d", what_would_change_it="w", evidence_for="E1", evidence_against="E2" if i % 2 else "NONE_FOUND: searched ten games and two talks", sources_checked="6", last_changed_at_source="4", answer="a", confidence="HIGH", decision_id="D1", test_in_game="t", test_result="r", last_looked=TODAY, review_by=LATER, status="CONFIRMED")
+    earn = dict(q(1), question_id="Q8", decision_family="monetization", decision_id="D5")
     fact = dict(question_id="Q9", loop="R4", type="fact", question="q", decision_at_stake="d", evidence_for="E20", answer="1024", decision_id="D1", last_looked=TODAY, review_by=LATER, status="ANSWERED")
-    put(root, "research/QUESTIONS.csv", [q(i) for i in range(6)] + [fact])
+    put(root, "research/QUESTIONS.csv", [q(i) for i in range(6)] + [fact, earn])
     used = [m.strip() for m in modules.split(",")]
     cards = get(root, "qa/MATURITY_SCORECARD.csv") + [dict(check_id=x, area="Own", question="q", floor="f") for x in ("X1", "X2")]
     cards += [{k: r[k] for k in ("check_id", "area", "question", "floor")} for r in get(root, "qa/MODULE_ROWS.csv") if r["module"] in used]
@@ -62,7 +63,7 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     gates = [g("GC", c) for c in ("PROMISE", "CORE_TEST", "APPEAL", "OWNER_GO")]
     # honest history: the owner first said no, and build 9 failed; both rows stay
     gates += [g("GS", "OWNER_YES", observed="no, too plain", status="FAIL"), g("GS", "OWNER_YES", evidence_path="qa/evidence/slice.mp4")]
-    gates += [g(x, "ALL") for x in ("G0", "G1", "G2", "G3", "G4", "G5", "GM")] + [g("G6", "ALL", platform=x) for x in ("iOS", "Android")]
+    gates += [g(x, "ALL") for x in ("G0", "G1", "G2", "G4", "G5", "GM")] + [g("G3", c) for c in ("BUY_ONCE", "CANCEL_PENDING", "RESTORE_REFUND", "AD_PAYS_ONCE", "NO_AD", "CONSENT")] + [g("G6", "ALL", platform=x) for x in ("iOS", "Android")]
     gates.append(g("G5", "STORE_ART_YES"))
     for platform in ("iOS", "Android"):
         gates.append(g("GR", "OFFLINE_START", platform=platform, build="9", status="FAIL"))
@@ -71,7 +72,9 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
             gates.append(g("GR", c, platform=platform, status="NOT_APPLICABLE", blocker="D2") if na else g("GR", c, platform=platform))
     if {"MN1", "MN2"} <= skip: gates = [dict(r, status="NOT_APPLICABLE", blocker="D2 nothing sold") if r["gate_id"] == "G3" else r for r in gates]
     put(root, "qa/GATE_REPORT.csv", gates)
-    put(root, "release/LIVE_PLAN.csv", [dict(measure_id=m, stage="A", measure="m", definition="d", go_value="40", stop_value="20", min_players="300", target_source="Q1", observed_date=TODAY, observed_value="45", players_counted="400", decision="GO", evidence_path=ev) for m in ("L1", "L2")])
+    offer = lambda k: dict(offer_id=k, kind=k, name="n", what_player_gets="g", why_they_want_it="w", first_seen_when="f", price_or_reward="p", limit="l", free_way="none: a look only", reference_ids="E1;E2", decision_id="D5", store_ids="id", status="PASS")
+    put(root, "spec/OFFERS.csv", [offer(k) for k, on in (("purchase", "MN1" not in skip), ("advert", "adverts" in modules)) if on])
+    put(root, "release/LIVE_PLAN.csv", [dict(area="earning", measure_id=m, stage="A", measure="m", definition="d", go_value="40", stop_value="20", min_players="300", target_source="Q1", observed_date=TODAY, observed_value="45", players_counted="400", decision="GO", evidence_path=ev) for m in ("L1", "L2")])
     art = [(c, p, 0, "icon.png") for c, p in (("icon", "ios"), ("icon", "android"), ("feature_graphic", "android"), ("logo", "all"), ("key_art", "all"))]
     art += [("screenshot", p, i, f"shot{i}.png") for p in ("ios", "android") for i in range(4)] + [("promo_video", "youtube", 0, "qa/evidence/slice.mp4")]
     for i in range(4): (root / f"shot{i}.png").write_bytes(b"\x89PNG.....")
@@ -169,6 +172,13 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("release", "guess with no plan to test it", change("research/DECISIONS.csv", dict(decision_id="D2"), status="HYPOTHESIS"), "Still a guess at release"),
     ("release", "test postponed to nowhere", change(Q, dict(question_id="Q1"), status="TESTING", test_in_game="LIVE: later"), "never tested in the game"),
     ("release", "another build submitted", change(G, dict(gate_id="G5"), build="11"), "another build"),
+    ("handoff", "earning never researched", drop(Q, dict(question_id="Q8")), "No research question of the family monetization"),
+    ("handoff", "earning never decided", drop("research/DECISIONS.csv", dict(decision_id="D5")), "No LOCKED decision of the family monetization"),
+    ("handoff", "nothing listed for sale", drop("spec/OFFERS.csv", dict(kind="purchase")), "OFFERS has no purchase"),
+    ("handoff", "offer nobody can explain", change("spec/OFFERS.csv", dict(kind="purchase"), why_they_want_it=""), "Offer incomplete: purchase"),
+    ("handoff", "advert without similar games", change("spec/OFFERS.csv", dict(kind="advert"), reference_ids="E1"), "at least two games"),
+    ("release", "refund never tried", drop(G, dict(check_id="RESTORE_REFUND")), "missing check RESTORE_REFUND"),
+    ("release", "no earning measure", change(L, {}, area="return"), "area earning"),
     ("release", "money gate skipped with a shop", change(G, dict(gate_id="G3"), status="NOT_APPLICABLE", blocker="later"), "passing evidence: G3"),
     ("release", "round without research", change("qa/ROUND_LOG.csv", dict(round="2"), question_ids=""), "without a known research question: round 2"),
     ("release", "no go and stop numbers", change(L, {}, stop_value=""), "LIVE_PLAN row incomplete"),

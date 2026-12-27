@@ -1,4 +1,8 @@
 # Template changes
+## 2.3 (2026-12-27)
+Reason: the owner asked about store search (ASO) and localization. The template had one line on store text.
+- New `release/ASO_LOCALIZATION.md`, `KEYWORDS.csv`, `LISTINGS.csv`, scorecard row MK6, and `Launch languages` in the profile.
+- `--stage release` needs a page and at least five searched phrases per store and language, checks lengths and repeated search words, and needs a second reader, an `aso` question and a `discovery` measure.
 ## 2.2 (2026-12-27)
 Reason: the owner asked whether purchases and adverts are in the research gates. They were tested late, but nothing demanded research on how the game should earn.
 - `--stage handoff` needs a researched, LOCKED `monetization` decision for every game, and `spec/OFFERS.csv` with a reason, a free way and two similar games for each offer and advert.

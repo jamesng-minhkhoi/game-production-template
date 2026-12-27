@@ -38,7 +38,7 @@ def fill_text(path):
 def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False):
     for f in [*root.glob("spec/*.md"), *root.glob("creative/*.md"), *root.glob("release/*.md")]: fill_text(f)
     p = root / "spec/GAME_PROFILE.md"
-    p.write_text(p.read_text().replace("**Platforms at launch:** decided", "**Platforms at launch:** iOS, Android"))
+    p.write_text(p.read_text().replace("**Platforms at launch:** decided", "**Platforms at launch:** iOS, Android").replace("**Launch languages:** decided", "**Launch languages:** en, pt-BR"))
     for name, question in MODULES.items(): p.write_text(p.read_text().replace(f"**{question}:** decided", f"**{question}:** " + ("yes" if name in modules else "no, not here")))
     for n in (1, 2, 3):
         d = root / f"qa/evidence/round-{n}"; d.mkdir(parents=True); (d / "a.txt").write_text("log")
@@ -49,8 +49,9 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     put(root, "research/DECISIONS.csv", [dec("D1", "design", "a", "r"), dec("D2", "design", "a", "r"), dec("D5", "monetization", "a", "r"), dec("D3", "owner", "a", f"OWNER {TODAY}: yes please")] + ([dec("D4", "owner", "SILENT", f"OWNER {TODAY}: no sound")] if silent else []))
     q = lambda i: dict(question_id=f"Q{i}", loop=f"R{i}", type="judgement", decision_family="design", question="q", decision_at_stake="d", what_would_change_it="w", evidence_for="E1", evidence_against="E2" if i % 2 else "NONE_FOUND: searched ten games and two talks", sources_checked="6", last_changed_at_source="4", answer="a", confidence="HIGH", decision_id="D1", test_in_game="t", test_result="r", last_looked=TODAY, review_by=LATER, status="CONFIRMED")
     earn = dict(q(1), question_id="Q8", decision_family="monetization", decision_id="D5")
+    aso = dict(q(4), question_id="Q7", decision_family="aso")
     fact = dict(question_id="Q9", loop="R4", type="fact", question="q", decision_at_stake="d", evidence_for="E20", answer="1024", decision_id="D1", last_looked=TODAY, review_by=LATER, status="ANSWERED")
-    put(root, "research/QUESTIONS.csv", [q(i) for i in range(6)] + [fact, earn])
+    put(root, "research/QUESTIONS.csv", [q(i) for i in range(6)] + [fact, earn, aso])
     used = [m.strip() for m in modules.split(",")]
     cards = get(root, "qa/MATURITY_SCORECARD.csv") + [dict(check_id=x, area="Own", question="q", floor="f") for x in ("X1", "X2")]
     cards += [{k: r[k] for k in ("check_id", "area", "question", "floor")} for r in get(root, "qa/MODULE_ROWS.csv") if r["module"] in used]
@@ -74,7 +75,11 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     put(root, "qa/GATE_REPORT.csv", gates)
     offer = lambda k: dict(offer_id=k, kind=k, name="n", what_player_gets="g", why_they_want_it="w", first_seen_when="f", price_or_reward="p", limit="l", free_way="none: a look only", reference_ids="E1;E2", decision_id="D5", store_ids="id", status="PASS")
     put(root, "spec/OFFERS.csv", [offer(k) for k, on in (("purchase", "MN1" not in skip), ("advert", "adverts" in modules)) if on])
-    put(root, "release/LIVE_PLAN.csv", [dict(area="earning", measure_id=m, stage="A", measure="m", definition="d", go_value="40", stop_value="20", min_players="300", target_source="Q1", observed_date=TODAY, observed_value="45", players_counted="400", decision="GO", evidence_path=ev) for m in ("L1", "L2")])
+    (root / "text.txt").write_text("You swap, race or draw.")
+    places = [(s, l) for s in ("ios", "android") for l in ("en", "pt-BR")]
+    put(root, "release/KEYWORDS.csv", [dict(store=s, language=l, phrase=f"phrase {i}", why_players_type_it="w", games_seen="a;b", searched_date=TODAY) for s, l in places for i in range(5)])
+    put(root, "release/LISTINGS.csv", [dict(store=s, language=l, store_locale=l, app_name="Quiet Rivers", subtitle_or_short="Calm little journeys", search_words="relax,boat,water" if s == "ios" else "", description_path="text.txt", pictures_in_language="yes", written_by="A", checked_by="B", checked_date=TODAY, status="PASS") for s, l in places])
+    put(root, "release/LIVE_PLAN.csv", [dict(area="earning" if m == "L1" else "discovery", measure_id=m, stage="A", measure="m", definition="d", go_value="40", stop_value="20", min_players="300", target_source="Q1", observed_date=TODAY, observed_value="45", players_counted="400", decision="GO", evidence_path=ev) for m in ("L1", "L2")])
     art = [(c, p, 0, "icon.png") for c, p in (("icon", "ios"), ("icon", "android"), ("feature_graphic", "android"), ("logo", "all"), ("key_art", "all"))]
     art += [("screenshot", p, i, f"shot{i}.png") for p in ("ios", "android") for i in range(4)] + [("promo_video", "youtube", 0, "qa/evidence/slice.mp4")]
     for i in range(4): (root / f"shot{i}.png").write_bytes(b"\x89PNG.....")
@@ -110,6 +115,7 @@ def cut_questions(root):
 def next_update(root): put(root, "qa/GATE_REPORT.csv", get(root, "qa/GATE_REPORT.csv") + [dict(gate_id="GR", check_id="CLEAN_INSTALL", platform="iOS", build="11", status="FAIL")])
 def old_question(**new): return change("research/QUESTIONS.csv", dict(question_id="Q9"), last_looked="2020-01-01", review_by="2020-01-20", **new)
 never_released = lambda root: put(root, "qa/GATE_REPORT.csv", [])
+P = "release/LISTINGS.csv"
 Q, C, G, L = "research/QUESTIONS.csv", "qa/MATURITY_SCORECARD.csv", "qa/GATE_REPORT.csv", "release/LIVE_PLAN.csv"
 BREAKS = [  # stage, what is wrong, how, expected complaint
     ("concept", "profile not filled", lambda r: (r / "spec/GAME_PROFILE.md").write_text("TBD"), "Unfilled template spec/GAME_PROFILE.md"),
@@ -179,6 +185,12 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("handoff", "advert without similar games", change("spec/OFFERS.csv", dict(kind="advert"), reference_ids="E1"), "at least two games"),
     ("release", "refund never tried", drop(G, dict(check_id="RESTORE_REFUND")), "missing check RESTORE_REFUND"),
     ("release", "no earning measure", change(L, {}, area="return"), "area earning"),
+    ("release", "one language without a page", drop(P, dict(store="android", language="pt-BR")), "No store page text for android pt-br"),
+    ("release", "nobody searched in one language", drop("release/KEYWORDS.csv", dict(language="pt-BR")), "five searched phrases for ios pt-br (0)"),
+    ("release", "name too long", change(P, dict(store="ios"), app_name="Q" * 31), "name has 31 of 30"),
+    ("release", "search word already in the name", change(P, dict(store="ios"), search_words="relax,rivers"), "Search words repeated for ios en: rivers"),
+    ("release", "writer checked own text", change(P, {}, checked_by="A"), "not read by a second person"),
+    ("release", "search never researched", drop(Q, dict(question_id="Q7")), "family aso"),
     ("release", "money gate skipped with a shop", change(G, dict(gate_id="G3"), status="NOT_APPLICABLE", blocker="later"), "passing evidence: G3"),
     ("release", "round without research", change("qa/ROUND_LOG.csv", dict(round="2"), question_ids=""), "without a known research question: round 2"),
     ("release", "no go and stop numbers", change(L, {}, stop_value=""), "LIVE_PLAN row incomplete"),

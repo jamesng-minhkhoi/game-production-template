@@ -9,9 +9,9 @@ SPEC=["PRODUCT_BRIEF","GAME_PROFILE","GAME_DESIGN","GAME_FEEL","HUD_UI_BIBLE","A
 required=["START_HERE.md","AGENTS.md","CLAUDE.md","CLAUDE_START_PROMPT.md",*[f"spec/{s}.md" for s in SPEC],
  "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md",
  "creative/CREATIVE_PACK.md","creative/ASSET_MANIFEST.csv","creative/AUDIO_CUE_MANIFEST.csv","creative/STORYBOARD.csv","creative/SOCIAL_COPY.md",
- "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv",
+ "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv","release/ASO_LOCALIZATION.md","release/KEYWORDS.csv","release/LISTINGS.csv",
  "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json","spec/OFFERS.csv"]
-master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","GAP1"]
+master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","MK6","GAP1"]
 # Rows that a kind of game can make meaningless. Keep the same list in spec/GAME_PROFILE.md.
 NA_OK={"FM4","CF2","CF3","CH1","DP1","DP2","DP3","DP4","DP5","DP6","DP7","ST1","RT1","RT2","RT3","RT4","RT5","MK4","MN1","MN2","MN3","MN4"}
 PROCESS={"AU3","MN1","MN2","FM3","FX1","UI1","UI4","UI5","UI6","LC2","PF1","PF2","MK2","MK4","GAP1"}
@@ -65,9 +65,11 @@ def profile_answer(name):
 MODULES={"online":"Online with other people","children":"Children are likely players","user_content":"Players make things others can see","paid_once":"Costs money to download","adverts":"Shows adverts"}
 def uses(module): return bool(re.match(r"yes\b",profile_answer(MODULES[module])))
 def platforms(): return [w.strip() for w in re.split(r"[,;/&+]|\band\b",profile_answer("Platforms at launch")) if w.strip()]
+def languages(): return [w.strip() for w in re.split(r"[,;/&+]|\band\b",profile_answer("Launch languages")) if w.strip()]
 def check_profile():
     check_filled("spec/GAME_PROFILE.md")
     if not platforms() or any(x not in {"ios","android"} for x in platforms()): bad("Platforms at launch must be iOS, Android or both; found: "+(", ".join(platforms()) or "nothing"))
+    if not languages() or any(not re.fullmatch(r"[a-z]{2,3}(-[a-z0-9]{2,4})*",x) for x in languages()): bad("Launch languages must be codes such as en, ja, pt-BR")
     for m,question in MODULES.items():
         if not re.match(r"(yes|no)\b",profile_answer(question)): bad("Answer yes or no in GAME_PROFILE: "+question)
 
@@ -258,6 +260,32 @@ def check_score(r):
     id,score=r["check_id"],number(r["reviewer_score"])
     if not r["reviewer"] or not r["builder"] or r["reviewer"].casefold()==r["builder"].casefold(): bad("Score must come from a named reviewer who is not the builder: "+id)
     if score is None or not 8<=score<=10: bad("Independent score below 8 (or not from 0 to 10): "+id)
+def check_listings():
+    """Every store and launch language has its own searched words and its own page, within the stores' limits (read 2026-12-27)."""
+    if not any(q["type"]=="judgement" and q["decision_family"].casefold()=="aso" for q in questions): bad("No research question of the family aso (how players search)")
+    if not any(r["area"]=="discovery" for r in plan): bad("LIVE_PLAN has no measure of the area discovery")
+    pages,phrases=rows("release/LISTINGS.csv"),rows("release/KEYWORDS.csv")
+    for store in platforms():
+        for lang in languages():
+            here=lambda r: r["store"].casefold()==store and r["language"].casefold()==lang
+            where=store+" "+lang
+            found={r["phrase"].casefold() for r in phrases if here(r) and r["phrase"] and r["why_players_type_it"] and r["games_seen"] and date(r["searched_date"])}
+            if len(found)<5: bad(f"Fewer than five searched phrases for {where} ({len(found)})")
+            page=next((r for r in pages if here(r)),None)
+            if not page: bad("No store page text for "+where); continue
+            if page["status"]!="PASS" or not all(page[k] for k in ["store_locale","app_name","subtitle_or_short","pictures_in_language","written_by"]): bad("Store page incomplete: "+where)
+            if not page["checked_by"] or page["checked_by"].casefold()==page["written_by"].casefold() or not date(page["checked_date"]): bad("Store page not read by a second person: "+where)
+            f=inside(page["description_path"],"."); text=f.read_text(encoding="utf-8").strip() if f and f.is_file() else ""
+            if not text: bad("No description text for "+where)
+            for name,value,most in (("name",page["app_name"],30),("second line",page["subtitle_or_short"],30 if store=="ios" else 80),("search words",page["search_words"],100),("promotional text",page["promotional_text"],170),("description",text,4000)):
+                if len(value)>most: bad(f"Too long for {where}: {name} has {len(value)} of {most} characters")
+            if store=="ios":
+                words=[w.casefold() for w in page["search_words"].split(",")]
+                if not page["search_words"]: bad("Search words missing for "+where)
+                if any(w!=w.strip() for w in words): bad("Search words need commas without spaces: "+where)
+                shown=set(re.findall(r"\w+",(page["app_name"]+" "+page["subtitle_or_short"]).casefold()))
+                again=sorted({w for w in words if words.count(w)>1}|(set(words)&shown))
+                if again: bad(f"Search words repeated for {where}: "+", ".join(again))
 def check_slice():
     yes=[r for r in latest("GS") if r["check_id"]=="OWNER_YES"]
     if not yes: bad("First slice: no OWNER_YES row in GATE_REPORT")
@@ -306,7 +334,7 @@ if stage=="content":
             if not evidence(r["evidence_path"]): bad("First slice: no evidence file: "+id)
     check_sources(check_manifest("creative/AUDIO_CUE_MANIFEST.csv","Sound","cue_id"))
 if stage=="release":
-    check_slice()
+    check_slice(); check_listings()
     for r in cards:
         id=r["check_id"]
         if r["status"]=="NOT_APPLICABLE": continue

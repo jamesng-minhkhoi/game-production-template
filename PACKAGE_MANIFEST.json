@@ -1,13 +1,13 @@
 {
-  "version": "2.2",
+  "version": "2.3",
   "files": {
     "AGENTS.md": {
       "bytes": 6133,
       "sha256": "fefb604ba33092e1ca9b88c1858155ebbbcb037f81181140a1399042f0d16e55"
     },
     "CHANGELOG.md": {
-      "bytes": 5797,
-      "sha256": "314b05cabb1a35ae6a4b56279da8da0d9b5d4c9cd6387805fd74588b082ee2b3"
+      "bytes": 6258,
+      "sha256": "7f376ee97eaf123a9870e5803032a4af77285e3b34a0f5d21474938f775a2136"
     },
     "CLAUDE.md": {
       "bytes": 802,
@@ -18,8 +18,8 @@
       "sha256": "ad14d361085eec26feae2377172ef0fdaa2d253086d7cca0e658fd01d95d3fba"
     },
     "START_HERE.md": {
-      "bytes": 4190,
-      "sha256": "0839078a825145c94d019da57fe221552de09bff0a516ef9dc35b0be76d21040"
+      "bytes": 4219,
+      "sha256": "f29819c2d4b1d1d7c12dce52fb6dd2ccb1e26e5a1a339b8bf3b2f3bc3a675171"
     },
     "creative/ASSET_MANIFEST.csv": {
       "bytes": 218,
@@ -30,8 +30,8 @@
       "sha256": "ce4cd4f12f7223ef9413548a8e9acfaea410408e1f794a463ab3c9cdd64a0078"
     },
     "creative/CREATIVE_PACK.md": {
-      "bytes": 7570,
-      "sha256": "8cab2dce2d7acbfb9335d3570164783868e8e3cd7620af21673e33fb904b4c5f"
+      "bytes": 7657,
+      "sha256": "c59a483d38fba22549a7316bebe0c187a6ca810557a8fbbda06ecc33c0dd147a"
     },
     "creative/SOCIAL_COPY.md": {
       "bytes": 835,
@@ -58,8 +58,8 @@
       "sha256": "908d8b3171e2533af49f9282d3c5b5b63145c09bcdf9f88a34e22169bb441fdb"
     },
     "qa/MATURITY_SCORECARD.csv": {
-      "bytes": 10020,
-      "sha256": "fd3d9bb73fc56d781987ed51df805a9ac5928f0c1484c0bcaf4e5be823cecaac"
+      "bytes": 10314,
+      "sha256": "50018bab78328448f743e30e90675eac7f349026582f660c9036605236127195"
     },
     "qa/MODULE_ROWS.csv": {
       "bytes": 2831,
@@ -77,17 +77,29 @@
       "bytes": 194,
       "sha256": "fe103a09f482564a2c60c99bec622935ba2f93bb62cfd97bccc4176321141bd6"
     },
+    "release/ASO_LOCALIZATION.md": {
+      "bytes": 4945,
+      "sha256": "dac7b3a7638a7059a3fe05d85462a873379dfe91b8b58e0dcf6b1ccb06628b59"
+    },
+    "release/KEYWORDS.csv": {
+      "bytes": 138,
+      "sha256": "bda9fb9d6f20ac927545cabd0858bcd16c0fa7d136084686116a2824e8dd704c"
+    },
+    "release/LISTINGS.csv": {
+      "bytes": 183,
+      "sha256": "2e7d0815e52021a661a66c5f0bb381abddd85d0f4e433495455741bad897547c"
+    },
     "release/LIVE_LOOP.md": {
-      "bytes": 2794,
-      "sha256": "133da470e098c858e041121fc4e57c0e759e36b60bb80764c11fb71835b92b62"
+      "bytes": 2807,
+      "sha256": "fe13c49abf9a084c91114d639ad8a762461af014ab9237f3d6547f01b2a9b64d"
     },
     "release/LIVE_PLAN.csv": {
       "bytes": 155,
       "sha256": "1f81403cf44cd332bf373e3af00c9d8d1a2db7d09c8af29647afdf94f1c9a430"
     },
     "release/STORE_RUNBOOK.md": {
-      "bytes": 4847,
-      "sha256": "dcd34424bade1269bbbc92b6caa56c77b3d262a07be7c1d9d73eb1a2fc64cb5b"
+      "bytes": 4940,
+      "sha256": "e95bcb8a58e3e9419a9251e8d65a5060e5c711e93db74406c3d88d32f9aaeab3"
     },
     "research/BENCHMARK.csv": {
       "bytes": 215,
@@ -106,8 +118,8 @@
       "sha256": "ce7afa15d80d8f62bfdc515b9f30860fb3637b4819b025921e7e6abc956026bb"
     },
     "research/RESEARCH_LOOP.md": {
-      "bytes": 5924,
-      "sha256": "475791ddca7fa0fe5798b42adb39db9bba56cbc40ce7a60c5cff880f1bb5039a"
+      "bytes": 6191,
+      "sha256": "340c985b6d22e8ea7e8558992f03d8d7e181ef1307d717438a018095ca5789f6"
     },
     "research/RESEARCH_PROTOCOL.md": {
       "bytes": 4403,
@@ -134,8 +146,8 @@
       "sha256": "10447e657c4fb09ebdd771e47374d2aa73aad9b2d571378e2b648f7462bb5b1c"
     },
     "spec/GAME_PROFILE.md": {
-      "bytes": 4519,
-      "sha256": "819389af3d4e777a46533b66fe40a0dd04e24d2860c4f3fdd9c1cad7e813f1cc"
+      "bytes": 4619,
+      "sha256": "70ea8d04eb6445d5f67d7e1bd16eebc4a311a4d265082cb8f1b55bce3d032fd2"
     },
     "spec/HUD_UI_BIBLE.md": {
       "bytes": 5296,
@@ -166,16 +178,16 @@
       "sha256": "3f446d7745a37a0dda1fffe41d0a37364aae78c0b64a08ab18d3c572c0a8526e"
     },
     "tools/check_handoff.py": {
-      "bytes": 29770,
-      "sha256": "6f87c1abe92d797414affe0a9ee935af5edfbc2c1face4d37af9121476c77038"
+      "bytes": 32754,
+      "sha256": "8947804102f41e2a23c451f11faa488fcabc13280bccbd9bf61cd9465599108c"
     },
     "tools/form_labels.json": {
-      "bytes": 7323,
-      "sha256": "8bd8abc92fef598ef38572b85b49ddc6ac343708cbdb07e44330639afabb9fb5"
+      "bytes": 7353,
+      "sha256": "e61789fe8b9af146ea6d912415e16632831878e411b0570396f4b51d4e353ed7"
     },
     "tools/test_checker.py": {
-      "bytes": 24937,
-      "sha256": "7455dddcff93c758aac2ca8d855beea794c4d87e951920d6bb10839cb09c7a49"
+      "bytes": 26555,
+      "sha256": "fe4c3211145ca1cd78a17ee5d6a98060b46ac0bbee08add4064af77aed75c3d9"
     },
     "tools/update_manifest.py": {
       "bytes": 1872,

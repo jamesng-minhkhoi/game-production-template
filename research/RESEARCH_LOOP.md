@@ -42,6 +42,9 @@ Every game answers at least one `judgement` question of the family `monetization
 
 Write each chosen offer and advert as one row in `spec/OFFERS.csv`.
 
+## Being found is researched too
+Before release, at least one `judgement` question has the family `aso`: which words do players of this kind of game really search with in each launch language, and where can a new game be seen? Method: `release/ASO_LOCALIZATION.md`.
+
 ## What reopens an answer
 - its `review_by` date has passed (30 days for store rules, prices and SDKs; 90 days for the market; never more than 180 days after `last_looked`). Looking again means opening the sources again: set `last_looked`, and write in `what_changed` what is different, or `nothing` and which pages were opened. Moving the date without looking is a false record;
 - a test in the game or a real player contradicts it;

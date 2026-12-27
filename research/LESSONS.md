@@ -1,0 +1,30 @@
+# Lessons from finished and running games
+Read before writing any spec. Each lesson names what now prevents it. These are observations from real projects, not market proof.
+
+| # | Game, date | What went wrong | Cause | Prevented by |
+|---|---|---|---|---|
+| L1 | Pirate action game, 2026-12 | Owner had to ask for effects, guide, story and languages after the build "worked" | They were short bullet points in the spec and in no gate | Scorecard FM2, ST1, FX1, LC1 |
+| L2 | same | Fights felt alike: 6 number-only upgrades, at most 2 picks, 4 enemy types | Scope was locked small without comparing amounts to the closest games. "No extra features" then blocked the fix | GAME_DESIGN depth table; DP1 to DP6; owner intake 9 |
+| L3 | same | HUD and menus rejected as "very bad" late in the project | Built from one text description; no options shown, no outside score | UI1, UI2, UI3 |
+| L4 | same | Art below expectation; several review rounds needed | No independent art score was required before the whole asset set was built | ART_ASSET_BIBLE exemplar rule; VA1 |
+| L5 | same | All refits cost more than all first wins paid | Totals were never compared | RT4 |
+| L6 | same | Outside reviewer stopped answering when credits ran out | Not checked at the start | Owner intake 8 |
+| L7 | same | Wrong browser profile and accounts, signing blocked by a missing sign-in | Accounts were assumed | Owner intake 1 and 2 |
+| L8 | same | Old captures were judged as if they were new | Tour folder kept old pictures | Maturity loop, step 1 |
+| L9 | same | Text broke in German, French, Indonesian and Chinese after screens were finished | Only English was looked at while designing | UI4 |
+| L10 | same | Store pictures had to be redone after the redesign | Made before the look was final | MK2; make them last |
+| L11 | same | The upgrade list for one mission was written both in the server rules and in the game config | One list copied in two places | TECH_ARCHITECTURE single-source rule |
+| L12 | same | Owner: the sound is "shit". All effects and all music came from a 172-line maths script | The sound bible already forbade this, but only as a sentence in a long file. The sound score was marked BLOCKED and work continued | Source rule; AU3; gate GS; checker rejects `synthesized` |
+| L13 | same | Effects and environments still weak when the store listings were finished | Scores of 5.3 and 7.4 were recorded, but nothing stopped the next step | Gate GS; VA4; hit layers in GAME_FEEL |
+| L14 | same | Owner had to ask why there were no purchases or ads in the game | Shop was planned as a late stage | GS needs a test shop; MN1 to MN3 |
+| L15 | same | Days went into technical fixes the owner did not value | No order of importance for work | Work order in AGENTS; `player_visible_change` |
+| L16 | same | First store pictures and video rejected as "very bad" | Captioned captures, uploaded without an outside score | Quality bar in CREATIVE_PACK; MK5 |
+| L17 | same | Owner: buttons and HUD feel uncanny, "we can tell its AI generated" | Controls were painted by a picture generator: shine on every part, bolts repeated everywhere, the same edge on every piece, realistic wood over a flat low-poly world | UI5; HUD_UI_BIBLE "Made by hand" |
+| L18 | same | Four rounds of HUD looks in a row were rejected (too worn, too childish, then five unrelated styles) | New styles were offered instead of asking what the player needs in each moment, and an identity the owner already preferred was thrown away | UI6; MATURITY_LOOP "When a look is rejected" |
+| L19 | same | Characters looked generic; the owner asked for a cast with its own style, then for clear classes | Characters were made as portraits for the story, not as people with a job in play | CH1; GAME_DESIGN "Cast and classes" |
+| L20 | same | Owner found that the player only steers: no weapon swap, no skill | The reference games' actions per minute were never listed | CF3; depth table row on player actions |
+| L21 | same | Owner: this can be finished in 1 to 2 days, who would pay for upgrades? | All prices together cost little more than one pass through the campaign paid. RT4 checked that prices were reachable, nothing checked that they lasted | RT5; "How long it lasts" in ECONOMY_MONETIZATION |
+| L22 | same | Owner could not keep track of the designs and open questions | Boards piled up by date, with rejected ones left in | AGENTS "One board" |
+| L23 | same | Owner had to say "I need to review before you implement" | Approval of an idea was close to being read as approval of its look | MATURITY_LOOP owner points |
+| L24 | same | Asset work stopped when the art tool ran out of credits; the owner named the replacement | Only one tool was planned | Owner intake 8 and 12 |
+| L25 | same | Owner asked why store pictures were landscape only, and had to correct the browser profile and computer several times | Choices were not explained; accounts were matched by name | CREATIVE_PACK orientation note; owner intake 1 |

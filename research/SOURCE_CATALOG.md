@@ -1,0 +1,32 @@
+# Reusable official source starting points (checked 2026-12-24)
+These sources seed research; they are not 20-game evidence. Recheck live rules per game, region and release date.
+## UI/art
+- Riot, gameplay visual clarity and prioritization: https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/
+- Riot VFX education: https://www.riotgames.com/en/artedu/visual-effects
+- For every new genre, inspect actual comparable HUD at first play, midcombat, upgrade, pause, failure and purchase, across multiple device aspect ratios. Record visual hierarchy, touch ergonomics, state feedback, menus, typography and readability. Don't clone another game's assets.
+## Game audio
+- Supercell Audio Lab: https://supercell.com/en/news/sound-of-supercell/
+- Riot Sound Design: https://www.riotgames.com/en/artedu/sound-design
+- Verify relevant game-specific background score, event feedback, loop/repetition, mix, state transitions and settings from authorized playback. Use SOUND_MUSIC_BIBLE.md; no protected track extraction or cloning.
+## Store and publishing
+- Apple screenshot slots: https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/
+- Apple app preview specifications: https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/
+- Apple App Review Guidelines: https://developer.apple.com/app-store/review/guidelines/
+- Apple icon: https://developer.apple.com/help/app-store-connect/manage-app-information/add-an-app-icon
+- Apple upload: https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/
+- Google Play preview assets: https://support.google.com/googleplay/android-developer/answer/9866151?hl=en
+- Google Play first release: https://support.google.com/googleplay/android-developer/answer/9859348?hl=en
+- App Store product page optimization: https://developer.apple.com/app-store/product-page-optimization/
+- Google Play countries: https://support.google.com/googleplay/android-developer/answer/7550024?hl=en
+- Apple Small Business: https://developer.apple.com/app-store/small-business-program/
+- Google service fee enrollment: https://support.google.com/googleplay/android-developer/answer/10632485?hl=en
+- Google changing regional rates: https://support.google.com/googleplay/android-developer/answer/16954621?hl=en
+## Video and social
+- YouTube video encoding settings: https://support.google.com/youtube/answer/1722171
+- YouTube thumbnails: https://support.google.com/youtube/answer/72431
+- Check actual target subreddit rules and post formats, X upload/composition constraints, each selected platform's native current specifications and disclosure/advertising rules before writing or exporting. Do not blindly cross-post. Inspect at least five relevant games' launch assets and official trailers/soc posts; no inference from view counts alone.
+## Commerce
+- AdMob: https://developers.google.com/admob
+- Apple StoreKit: https://developer.apple.com/storekit/
+- Play Billing: https://developer.android.com/google/play/billing
+- SDK-specific consent, server verification, refunds, reconciliation, security and release requirements must be researched against the chosen implementation. No hardcoded global take rate.

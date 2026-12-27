@@ -10,7 +10,7 @@ Check each one in the first week, start what can be started, and put the open on
 | Google Play personal account made after 13 November 2023 | Needs a closed test with at least 12 testers who stay joined for 14 days in a row before a public release can be requested, then a review of about a week. Google also asks what testers did and what changed. Find testers before the build is ready, in countries where the test is open and with accounts that are on the list |
 | Countries that need a game licence or local rating | Decide which to leave out; the same limit then applies to testers there |
 | Company or personal account, tax, bank, trader status | Only the owner can do these |
-| Payment service, adverts account, data deletion page, support address | Purchases often stay switched off until all are linked and approved |
+| Website with privacy, support and deletion pages (`release/WEBSITE.md`), payment service, adverts account | Purchases often stay switched off until all are linked and approved |
 | Products for sale | Reviewed together with the app; ids and contents cannot be changed freely later |
 | Licences for music, fonts and engine | Must cover the app, the trailer and social posts |
 
@@ -21,7 +21,7 @@ Verify sandbox IAP, complete/cancel/pending/restore/refund/replay, ads test mode
 ## Submission
 Gate GR first, on the exact build. Withdrawing a submission to change the build puts the game at the back of the queue and can detach its products.
 Make store pictures and video in the last maturity round, after VA1, FX2 and UI2 have passed on the final look; gate GM then checks them (row MK2). The owner approves them on the design board before upload. Repeat this check for every later update. Prefer a release in a few countries first, with go and stop numbers written down before it starts.
-Fill search words and the page of every launch language as in `release/ASO_LOCALIZATION.md`.
+Finish the website and check every address as in `release/WEBSITE.md`. Fill search words and the page of every launch language as in `release/ASO_LOCALIZATION.md`.
 Use CREATIVE_PACK and asset manifest to ensure actual icon and screenshots, store preview and listing copy, localized exports, privacy/data safety, ratings, reviewer guidance, accessible support and stable privacy/delete URLs. Use exact device/slot dimensions from current docs and console. No misleading contents. Capture console status, warnings and blockers without secrets. Separate beta, submission-ready, review approval, actual public release. No auto-release absent owner approval. First Play production release cannot percentage-rollout; Apple phased rollout for updates, not initial installs. Controlled launch via named storefronts, signed beta and agreed acquisition caps.
 ## Marketing assets and handoff
 Mark rendered creative pack, upload-ready files, source project, applicable post drafts, trailer thumbnails/captions, press kit. Confirm owner approval before public posting, spend, and production rollout. Report version/id/build/regions/listing readiness, actual test receipts, test ads, privacy/review evidence, creative paths, open risks and explicit release authorization.

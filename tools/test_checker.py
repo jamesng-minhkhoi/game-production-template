@@ -76,6 +76,9 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     offer = lambda k: dict(offer_id=k, kind=k, name="n", what_player_gets="g", why_they_want_it="w", first_seen_when="f", price_or_reward="p", limit="l", free_way="none: a look only", reference_ids="E1;E2", decision_id="D5", store_ids="id", status="PASS")
     put(root, "spec/OFFERS.csv", [offer(k) for k, on in (("purchase", "MN1" not in skip), ("advert", "adverts" in modules)) if on])
     (root / "text.txt").write_text("You swap, race or draw.")
+    p.write_text(p.read_text().replace("**Players have accounts:** decided", "**Players have accounts:** " + ("no" if offline else "yes, to keep progress")))
+    site = ["home", "privacy", "support"] + (["terms"] if not offline or "MN1" not in skip else []) + ([] if offline else ["delete"]) + (["app-ads"] if "adverts" in modules else [])
+    put(root, "release/WEBSITE_PAGES.csv", [dict(page=x, address="https://quiet-rivers.pages.dev/" + ("app-ads.txt" if x == "app-ads" else x), languages="en;pt-BR", used_in_stores_and_game="both", checked_date=TODAY, evidence_path=ev, owner_approved_date=TODAY, status="PASS") for x in site])
     places = [(s, l) for s in ("ios", "android") for l in ("en", "pt-BR")]
     put(root, "release/KEYWORDS.csv", [dict(store=s, language=l, phrase=f"phrase {i}", why_players_type_it="w", games_seen="a;b", searched_date=TODAY) for s, l in places for i in range(5)])
     put(root, "release/LISTINGS.csv", [dict(store=s, language=l, store_locale=l, app_name="Quiet Rivers", subtitle_or_short="Calm little journeys", search_words="relax,boat,water" if s == "ios" else "", description_path="text.txt", pictures_in_language="yes", written_by="A", checked_by="B", checked_date=TODAY, status="PASS") for s, l in places])
@@ -115,7 +118,7 @@ def cut_questions(root):
 def next_update(root): put(root, "qa/GATE_REPORT.csv", get(root, "qa/GATE_REPORT.csv") + [dict(gate_id="GR", check_id="CLEAN_INSTALL", platform="iOS", build="11", status="FAIL")])
 def old_question(**new): return change("research/QUESTIONS.csv", dict(question_id="Q9"), last_looked="2020-01-01", review_by="2020-01-20", **new)
 never_released = lambda root: put(root, "qa/GATE_REPORT.csv", [])
-P = "release/LISTINGS.csv"
+P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"
 Q, C, G, L = "research/QUESTIONS.csv", "qa/MATURITY_SCORECARD.csv", "qa/GATE_REPORT.csv", "release/LIVE_PLAN.csv"
 BREAKS = [  # stage, what is wrong, how, expected complaint
     ("concept", "profile not filled", lambda r: (r / "spec/GAME_PROFILE.md").write_text("TBD"), "Unfilled template spec/GAME_PROFILE.md"),
@@ -191,6 +194,11 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("release", "search word already in the name", change(P, dict(store="ios"), search_words="relax,rivers"), "Search words repeated for ios en: rivers"),
     ("release", "writer checked own text", change(P, {}, checked_by="A"), "not read by a second person"),
     ("release", "search never researched", drop(Q, dict(question_id="Q7")), "family aso"),
+    ("release", "no page that presents the game", drop(W, dict(page="home")), "Website lacks the page home"),
+    ("release", "accounts without a deletion page", drop(W, dict(page="delete")), "Website lacks the page delete"),
+    ("release", "privacy page only on this computer", change(W, dict(page="privacy"), address="http://localhost/privacy"), "no public https address: privacy"),
+    ("release", "advert file in a sub-folder", change(W, dict(page="app-ads"), address="https://quiet-rivers.pages.dev/x/app-ads.txt"), "top of the site"),
+    ("release", "owner never saw the legal text", change(W, dict(page="privacy"), owner_approved_date=""), "not approved by the owner: privacy"),
     ("release", "money gate skipped with a shop", change(G, dict(gate_id="G3"), status="NOT_APPLICABLE", blocker="later"), "passing evidence: G3"),
     ("release", "round without research", change("qa/ROUND_LOG.csv", dict(round="2"), question_ids=""), "without a known research question: round 2"),
     ("release", "no go and stop numbers", change(L, {}, stop_value=""), "LIVE_PLAN row incomplete"),

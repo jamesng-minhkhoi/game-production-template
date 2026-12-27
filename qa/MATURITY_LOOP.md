@@ -39,7 +39,7 @@ This is the full list; other files only describe the details. Each time: one rec
 4. **Downloads and sources:** the list of sounds, music, fonts or art to fetch, with licences, in one go.
 5. **First finished slice:** the 60-second video with sound from `qa/FIRST_LEVEL_GATE.md`. This one needs a real yes.
 6. **A limit the owner set must change:** show the reference numbers and ask once, with all such changes in one question.
-7. **Store pictures and video,** before upload.
+7. **Store pictures, video and website,** before they go online.
 8. **Release approval**, together with the proposed additions to the master template (one yes or no).
 9. **End of each live stage:** go, change or stop, from `release/LIVE_LOOP.md`.
 

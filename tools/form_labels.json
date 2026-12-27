@@ -28,7 +28,7 @@
      "Google Play personal account made after 13 November 2023",
      "Countries that need a game licence or local rating",
      "Company or personal account, tax, bank, trader status",
-     "Payment service, adverts account, data deletion page, support address",
+     "Website with privacy, support and deletion pages (`release/WEBSITE.md`), payment service, adverts account",
      "Products for sale",
      "Licences for music, fonts and engine"
     ],
@@ -117,6 +117,7 @@
    "- What must be made separately for each language, not only translated (word lists, letters, difficulty, humour, bad-word filter), or `none`:",
    "- **Platforms at launch:**",
    "- **Launch languages:**",
+   "- **Players have accounts:**",
    "- **Online with other people:**",
    "- **Children are likely players:**",
    "- **Players make things others can see:**",

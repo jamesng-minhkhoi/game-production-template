@@ -20,7 +20,7 @@ Test the **exact file that will be submitted**, installed from the store's own t
 | ALL_LANGUAGES | Every screen in the longest language and in one with thick characters, on the smallest phone |
 | MEASURES_ARRIVE | A crash made on purpose in a test build of the same code, and the measures in `release/LIVE_PLAN.csv` from this build, arrive in the reports, and nothing arrives after consent is refused |
 | WAY_BACK | Pausing the release, switching off one feature and restoring a lost purchase or saved game were each tried once. If the game cannot do one of them, the answer to a bad release is written down |
-| STORE_MATCH | Icon, pictures, video, text, prices, age rating and data answers in the store match this build |
+| STORE_MATCH | Icon, pictures, video, text, prices, age rating and data answers in the store match this build. Every web address in the stores and in the game opens the right page |
 
 Only SLOW_SERVICES (no outside services), BUY_AND_RESTORE, ADS_SAFE, ALL_LANGUAGES (one language) and MEASURES_ARRIVE (a game that collects nothing) can be `NOT_APPLICABLE`, with the ID of a LOCKED decision in `blocker`. "No time" and "no phone" are not reasons; those are `BLOCKED`, and the game waits.
 

@@ -9,7 +9,7 @@ SPEC=["PRODUCT_BRIEF","GAME_PROFILE","GAME_DESIGN","GAME_FEEL","HUD_UI_BIBLE","A
 required=["START_HERE.md","AGENTS.md","CLAUDE.md","CLAUDE_START_PROMPT.md",*[f"spec/{s}.md" for s in SPEC],
  "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md",
  "creative/CREATIVE_PACK.md","creative/ASSET_MANIFEST.csv","creative/AUDIO_CUE_MANIFEST.csv","creative/STORYBOARD.csv","creative/SOCIAL_COPY.md",
- "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv","release/ASO_LOCALIZATION.md","release/KEYWORDS.csv","release/LISTINGS.csv",
+ "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv","release/ASO_LOCALIZATION.md","release/KEYWORDS.csv","release/LISTINGS.csv","release/WEBSITE.md","release/WEBSITE_PAGES.csv",
  "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json","spec/OFFERS.csv"]
 master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","MK6","GAP1"]
 # Rows that a kind of game can make meaningless. Keep the same list in spec/GAME_PROFILE.md.
@@ -63,6 +63,7 @@ def profile_answer(name):
     found=re.search(r"\*\*"+re.escape(name)+r":\*\*(.*)",f.read_text(encoding="utf-8") if f.is_file() else "")
     return found.group(1).replace("`","").strip().rstrip(".").casefold() if found else ""
 MODULES={"online":"Online with other people","children":"Children are likely players","user_content":"Players make things others can see","paid_once":"Costs money to download","adverts":"Shows adverts"}
+ACCOUNTS="Players have accounts"
 def uses(module): return bool(re.match(r"yes\b",profile_answer(MODULES[module])))
 def platforms(): return [w.strip() for w in re.split(r"[,;/&+]|\band\b",profile_answer("Platforms at launch")) if w.strip()]
 def languages(): return [w.strip() for w in re.split(r"[,;/&+]|\band\b",profile_answer("Launch languages")) if w.strip()]
@@ -70,7 +71,7 @@ def check_profile():
     check_filled("spec/GAME_PROFILE.md")
     if not platforms() or any(x not in {"ios","android"} for x in platforms()): bad("Platforms at launch must be iOS, Android or both; found: "+(", ".join(platforms()) or "nothing"))
     if not languages() or any(not re.fullmatch(r"[a-z]{2,3}(-[a-z0-9]{2,4})*",x) for x in languages()): bad("Launch languages must be codes such as en, ja, pt-BR")
-    for m,question in MODULES.items():
+    for question in [*MODULES.values(),ACCOUNTS]:
         if not re.match(r"(yes|no)\b",profile_answer(question)): bad("Answer yes or no in GAME_PROFILE: "+question)
 
 cards=rows("qa/MATURITY_SCORECARD.csv")
@@ -286,6 +287,19 @@ def check_listings():
                 shown=set(re.findall(r"\w+",(page["app_name"]+" "+page["subtitle_or_short"]).casefold()))
                 again=sorted({w for w in words if words.count(w)>1}|(set(words)&shown))
                 if again: bad(f"Search words repeated for {where}: "+", ".join(again))
+def check_website():
+    """The public pages both stores ask for, live and approved. What the pages say needs a reader."""
+    accounts=bool(re.match(r"yes\b",profile_answer(ACCOUNTS)))
+    pages={r["page"]:r for r in rows("release/WEBSITE_PAGES.csv")}
+    needed=["home","privacy","support"]+(["terms"] if accounts or sells() else [])+(["delete"] if accounts else [])+(["app-ads"] if uses("adverts") else [])
+    for name in needed:
+        r=pages.get(name)
+        if not r: bad("Website lacks the page "+name); continue
+        if not re.match(r"https://[^/\s]+\.[^/\s]+",r["address"]) or re.search(r"localhost|example\.",r["address"]): bad("Website page has no public https address: "+name)
+        if name=="privacy" and r["address"].casefold().endswith(".pdf"): bad("The privacy page may not be a PDF")
+        if name=="app-ads" and not re.fullmatch(r"https://[^/]+/app-ads\.txt",r["address"]): bad("app-ads.txt must be at the top of the site")
+        if r["status"]!="PASS" or not r["languages"] or not r["used_in_stores_and_game"] or not date(r["checked_date"]) or not evidence(r["evidence_path"]): bad("Website page not checked live: "+name)
+        if not date(r["owner_approved_date"]): bad("Website page not approved by the owner: "+name)
 def check_slice():
     yes=[r for r in latest("GS") if r["check_id"]=="OWNER_YES"]
     if not yes: bad("First slice: no OWNER_YES row in GATE_REPORT")
@@ -334,7 +348,7 @@ if stage=="content":
             if not evidence(r["evidence_path"]): bad("First slice: no evidence file: "+id)
     check_sources(check_manifest("creative/AUDIO_CUE_MANIFEST.csv","Sound","cue_id"))
 if stage=="release":
-    check_slice(); check_listings()
+    check_slice(); check_listings(); check_website()
     for r in cards:
         id=r["check_id"]
         if r["status"]=="NOT_APPLICABLE": continue

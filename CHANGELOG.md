@@ -1,4 +1,9 @@
 # Template changes
+## 2.4 (2026-12-27)
+Reason: the owner asked for instructions for the game's website, which the stores need for submission.
+- New `release/WEBSITE.md` and `WEBSITE_PAGES.csv`: home page that presents the game, privacy, support, terms, account deletion, `app-ads.txt`, free hosting. Profile question `Players have accounts`.
+- `--stage release` needs each page the game requires: live address, evidence, date and the owner's approval.
+- Vercel's free plan is not for commercial use by its terms, so Cloudflare Pages is the default.
 ## 2.3 (2026-12-27)
 Reason: the owner asked about store search (ASO) and localization. The template had one line on store text.
 - New `release/ASO_LOCALIZATION.md`, `KEYWORDS.csv`, `LISTINGS.csv`, scorecard row MK6, and `Launch languages` in the profile.

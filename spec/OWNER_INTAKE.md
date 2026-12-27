@@ -8,7 +8,7 @@ If an answer is still missing after the first message, write `ASSUMED: <safest c
 |---|---|---|
 | 1 | Which account, team and browser profile for each of: Apple, Google Play, ads, payments, backend, hosting? Which computer and which exact browser profile? Which must never be touched? | TBD |
 | 2 | Is each one signed in on this computer, including the build tool? Does the developer account have the needed role? | TBD |
-| 3 | Legal name and address to show publicly, support email, website host | TBD |
+| 3 | Legal name and address to show publicly, support email, website address and host (default: a free Cloudflare Pages address; Vercel's free plan does not allow commercial use) | TBD |
 | 4 | Test phones, including the oldest one to support, and test people with their emails | TBD |
 | 5 | Launch countries and languages; who can check each language | TBD |
 | 6 | Three games it should feel like, and three it must not look like | TBD |

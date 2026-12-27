@@ -310,6 +310,20 @@ if stage=="release":
         if not ids(r["question_ids"]) or any(q not in {x["question_id"] for x in questions} for q in ids(r["question_ids"])): bad("Round without a known research question: round "+r["round"])
     for r in rounds[-2:]:
         if r["new_critical"]!="0" or r["new_high"]!="0": bad("One of the last two rounds still found critical or high gaps: round "+(r["round"] or "?"))
+    # store art: each kind is there for each store, or left out by a LOCKED decision (check_manifest checks its ID)
+    art=rows("creative/ASSET_MANIFEST.csv")
+    def need(category,platform="",least=1):
+        got=[r for r in art if r["category"]==category and platform in r["platform_or_screen"].casefold()]
+        if any(r["status"]=="NOT_APPLICABLE" for r in got): return
+        files={r["output_path"] for r in got if r["output_path"]}
+        if len(files)<least: bad(f"Store art missing: {category} {platform} ({len(files)} of {least})")
+    for platform in platforms():
+        need("icon",platform); need("screenshot",platform,4)
+    if "android" in platforms(): need("feature_graphic","android")
+    for category in ["logo","key_art","promo_video"]: need(category)
+    if any(r["category"]=="promo_video" and r["status"]!="NOT_APPLICABLE" for r in art) and not rows("creative/STORYBOARD.csv"): bad("Promo video without a storyboard")
+    yes=[r for r in latest("G5") if r["check_id"]=="STORE_ART_YES"]
+    if not yes or not all(passed(r) and r["observed"] for r in yes): bad("No owner's yes to the store pictures and video (G5, STORE_ART_YES)")
     for r in check_manifest("creative/ASSET_MANIFEST.csv","Asset","asset_id"):
         if r["status"]!="PASS": bad("Asset not passed: "+r["asset_id"])
         f=inside(r["output_path"],".")

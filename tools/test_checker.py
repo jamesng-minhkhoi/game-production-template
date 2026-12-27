@@ -63,6 +63,7 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     # honest history: the owner first said no, and build 9 failed; both rows stay
     gates += [g("GS", "OWNER_YES", observed="no, too plain", status="FAIL"), g("GS", "OWNER_YES", evidence_path="qa/evidence/slice.mp4")]
     gates += [g(x, "ALL") for x in ("G0", "G1", "G2", "G3", "G4", "G5", "GM")] + [g("G6", "ALL", platform=x) for x in ("iOS", "Android")]
+    gates.append(g("G5", "STORE_ART_YES"))
     for platform in ("iOS", "Android"):
         gates.append(g("GR", "OFFLINE_START", platform=platform, build="9", status="FAIL"))
         for c in ("CHANGES_SINCE_ROUND", "CLEAN_INSTALL", "OFFLINE_START", "SLOW_SERVICES", "UPDATE_KEEPS", "INTERRUPT", "BUY_AND_RESTORE", "ADS_SAFE", "ALL_LANGUAGES", "STORE_MATCH", "MEASURES_ARRIVE", "WAY_BACK"):
@@ -71,7 +72,11 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     if {"MN1", "MN2"} <= skip: gates = [dict(r, status="NOT_APPLICABLE", blocker="D2 nothing sold") if r["gate_id"] == "G3" else r for r in gates]
     put(root, "qa/GATE_REPORT.csv", gates)
     put(root, "release/LIVE_PLAN.csv", [dict(measure_id=m, stage="A", measure="m", definition="d", go_value="40", stop_value="20", min_players="300", target_source="Q1", observed_date=TODAY, observed_value="45", players_counted="400", decision="GO", evidence_path=ev) for m in ("L1", "L2")])
-    put(root, "creative/ASSET_MANIFEST.csv", [dict(asset_id="a", license_or_provenance="own", output_path="icon.png", review_evidence="r", status="PASS")])
+    art = [(c, p, 0, "icon.png") for c, p in (("icon", "ios"), ("icon", "android"), ("feature_graphic", "android"), ("logo", "all"), ("key_art", "all"))]
+    art += [("screenshot", p, i, f"shot{i}.png") for p in ("ios", "android") for i in range(4)] + [("promo_video", "youtube", 0, "qa/evidence/slice.mp4")]
+    for i in range(4): (root / f"shot{i}.png").write_bytes(b"\x89PNG.....")
+    put(root, "creative/ASSET_MANIFEST.csv", [dict(asset_id=f"{c}-{p}-{i}", category=c, platform_or_screen=p, license_or_provenance="own", output_path=f, review_evidence="r", status="PASS") for c, p, i, f in art])
+    put(root, "creative/STORYBOARD.csv", [dict(video_id="v", scene_id="1", status="PASS")])
     put(root, "creative/AUDIO_CUE_MANIFEST.csv", [] if silent else [dict(cue_id="c", source_type="recorded", source_url="https://example.org", license_or_provenance="CC0", runtime_asset_path="tap.wav", device_test_evidence="d", status="PASS")])
 def run(root, stage):
     r = subprocess.run([sys.executable, str(root / "tools/check_handoff.py"), "--stage", stage], capture_output=True, text=True)
@@ -153,6 +158,11 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("release", "tested on a simulator", change(G, dict(check_id="INTERRUPT"), device_or_environment="iOS Simulator"), "needs a real phone"),
     ("release", "whole project as evidence", change(G, dict(gate_id="G4"), evidence_path="."), "passing evidence: G4"),
     ("release", "store art waved away", change("creative/ASSET_MANIFEST.csv", {}, status="NOT_APPLICABLE", review_evidence="later"), "Asset set to NOT_APPLICABLE without"),
+    ("release", "no store pictures for one store", drop("creative/ASSET_MANIFEST.csv", dict(category="screenshot", platform_or_screen="android")), "Store art missing: screenshot android"),
+    ("release", "one picture used four times", change("creative/ASSET_MANIFEST.csv", dict(category="screenshot"), output_path="icon.png"), "screenshot ios (1 of 4)"),
+    ("release", "no promo video", drop("creative/ASSET_MANIFEST.csv", dict(category="promo_video")), "Store art missing: promo_video"),
+    ("release", "video without a storyboard", lambda root: put(root, "creative/STORYBOARD.csv", []), "without a storyboard"),
+    ("release", "owner never saw the store art", drop(G, dict(check_id="STORE_ART_YES")), "STORE_ART_YES"),
     ("release", "text file as a picture", lambda root: (root / "icon.png").write_text("x"), "not the kind of file"),
     ("release", "same build in every round", change("qa/ROUND_LOG.csv", {}, build="1"), "share the same build"),
     ("release", "builder reviewed the round", change("qa/ROUND_LOG.csv", {}, independent_reviewer="A"), "also built the work"),
@@ -182,6 +192,7 @@ HONEST = [  # stage, what a careful person might do, how: must pass
     ("release", "short none with a capital", text("spec/GAME_FEEL.md", "| Setback: small, nearly lost, lost | decided | decided | decided | decided | decided | decided | decided |", "| Setback: small, nearly lost, lost | None: calm | | | | | | |")),
     ("release", "platforms in other words", text("spec/GAME_PROFILE.md", "iOS, Android", "`iOS` and `Android`.")),
     ("release", "owner decision without evidence rows", change("research/DECISIONS.csv", dict(decision_id="D3"), evidence_ids="")),
+    ("release", "no promo video, by decision", change("creative/ASSET_MANIFEST.csv", dict(category="promo_video"), status="NOT_APPLICABLE", output_path="", review_evidence="D2")),
     ("release", "question retired", old_question(status="RETIRED", what_changed="pictures are uploaded")),
     ("release", "live test in words", change("research/QUESTIONS.csv", dict(question_id="Q1"), status="TESTING", test_in_game="LIVE: L1 on day 7")),
     ("live", "settled store fact is old after release", old_question()),

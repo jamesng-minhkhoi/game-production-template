@@ -1,4 +1,7 @@
 # Template changes
+## 2.1 (2026-12-27)
+Reason: the owner asked whether store design and video are included. The instructions were, but the checker accepted one icon as the whole set.
+- `--stage release` now needs the full store set per platform, a promo video with storyboard, and the owner's recorded yes (G5, STORE_ART_YES).
 ## 2.0 (2026-12-27)
 Reason: the owner asked for gaps, further gates and research loops, and for a template that fits any kind of game. The old text and checker assumed an action game.
 - **Any kind of game:** new `spec/GAME_PROFILE.md` translates neutral words into each game's own. All files reworded. Rows without meaning can be left out with a LOCKED decision; at least two own rows (X...) are added. Five yes/no answers in the profile switch on extra rows from `qa/MODULE_ROWS.csv`: online, children, user_content, paid_once, adverts.

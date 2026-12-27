@@ -1,13 +1,13 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "files": {
     "AGENTS.md": {
-      "bytes": 5285,
-      "sha256": "eebd9e5926a60520d9a2fc3663c708b31045c2ec9783bff5c664ee37e24467ca"
+      "bytes": 5390,
+      "sha256": "fd95caa79bed184d667d25a058205174c7e5918c9d8c9ca82f9b65c7120ad99e"
     },
     "CHANGELOG.md": {
-      "bytes": 2599,
-      "sha256": "a50cb717bf010f3eaf64b446b2fa1dea4e02a8f25f601cc2ea458d3b50a9d700"
+      "bytes": 3141,
+      "sha256": "6c0692db8b870867c12562f0b7df052b308efa9e1d96f8e535b7f3080b406543"
     },
     "CLAUDE.md": {
       "bytes": 688,
@@ -19,7 +19,7 @@
     },
     "START_HERE.md": {
       "bytes": 3347,
-      "sha256": "29832b289b0e478726f37cc32b693ed84fe7268ffad7fe4ac730585482985002"
+      "sha256": "2941527ab6f1468c2662a93f0d60ed0672957436681ad43c38b8b9d754b07a1a"
     },
     "creative/ASSET_MANIFEST.csv": {
       "bytes": 218,
@@ -30,8 +30,8 @@
       "sha256": "ce4cd4f12f7223ef9413548a8e9acfaea410408e1f794a463ab3c9cdd64a0078"
     },
     "creative/CREATIVE_PACK.md": {
-      "bytes": 6099,
-      "sha256": "f959333df871a032f1a3be9bd567e2b0655fe5201060faabf97f09ad0f831956"
+      "bytes": 6861,
+      "sha256": "5624806501a8db00072ca8620412ae0ed952000f4ae7e6c0eeb0b03ecdc67735"
     },
     "creative/SOCIAL_COPY.md": {
       "bytes": 835,
@@ -54,8 +54,8 @@
       "sha256": "55959cdfb76445e32b1efd5e0668bbb424ff8f4a73d8cbe2d8e11071c342b19b"
     },
     "qa/MATURITY_SCORECARD.csv": {
-      "bytes": 8729,
-      "sha256": "f28025685b4b51a0b913d4c85e6c2bf0941be0dd66420dff6f6e851e7f66d190"
+      "bytes": 9185,
+      "sha256": "4833adf13a28abd94f0f483bae008bf60cb362b3afbade317ca1bbe169e80c50"
     },
     "qa/QA_GATES.md": {
       "bytes": 3404,
@@ -66,8 +66,8 @@
       "sha256": "0d7ca56371bfac4edbdb2f5c7758077444f228c1cbc7ecf36bcf4feaa33bae46"
     },
     "release/STORE_RUNBOOK.md": {
-      "bytes": 3442,
-      "sha256": "aa6c23a3382873315d298d78adf6f49d711063debe2e35b364dce23934438342"
+      "bytes": 3543,
+      "sha256": "416f0319b6876ffdee82d91738109c5962d2bf947b8d814df24ed3690b72c62c"
     },
     "research/BENCHMARK.csv": {
       "bytes": 210,
@@ -78,8 +78,8 @@
       "sha256": "8c52c93b4d882be14048ff9827eff9df13dbb1a274bc2aa71c550322316bc14d"
     },
     "research/LESSONS.md": {
-      "bytes": 4989,
-      "sha256": "1669cc70bd74b12266b06e35804a87091fb12feccdbe07423bd8331a93f1d884"
+      "bytes": 5921,
+      "sha256": "780a057f7f53d7e1e41dbe1fc6347d1289f1758645b4b08ac540e8a426cc545c"
     },
     "research/RESEARCH_PROTOCOL.md": {
       "bytes": 3835,
@@ -94,12 +94,12 @@
       "sha256": "c892dd0343c9bc3f70195b978c627044def24052bc6c72020f750a570c14a13d"
     },
     "spec/ECONOMY_MONETIZATION.md": {
-      "bytes": 2564,
-      "sha256": "3abac5010ccb86442d8d51d4f3a5e1b0ab1b32c1d2ad1273b9263f8736d026b4"
+      "bytes": 3611,
+      "sha256": "09e4850dea81d149640bc629e050c4b9fe8db7a666e0a881c87bfc1c4d1daf8e"
     },
     "spec/GAME_DESIGN.md": {
-      "bytes": 2924,
-      "sha256": "f5eedd2b1d1ef225a47992459fb798db557b23118e680e50315aebe0b6ddc475"
+      "bytes": 3052,
+      "sha256": "358b1d48b3946aaa5c9ea6643d46395f9146fc74627bf616e711676f8fd949f0"
     },
     "spec/GAME_FEEL.md": {
       "bytes": 1847,
@@ -110,8 +110,8 @@
       "sha256": "98adde8bba4771ebea7c552d13a8f6fbc074f2be370a1ac174549b9225231870"
     },
     "spec/OWNER_INTAKE.md": {
-      "bytes": 2206,
-      "sha256": "e248137df89b8b6b4223e29c0a948ae8e25a455dbe25068f9fdba7a6360d826a"
+      "bytes": 2447,
+      "sha256": "d1ad3783344dc6bf1cb8b0f8ce96991f235cae4ef3acc40e52fee2cd9220851d"
     },
     "spec/PRODUCT_BRIEF.md": {
       "bytes": 1125,
@@ -126,8 +126,8 @@
       "sha256": "afca84fb01d3c8a47a7076d09f3f488846741c1ebc8053f70b8e14dcb511bf82"
     },
     "tools/check_handoff.py": {
-      "bytes": 9843,
-      "sha256": "da4596157c2907412ae462162b6f1afec5718293243db3ed5555af569cb8b617"
+      "bytes": 9855,
+      "sha256": "d4e74ec380192e94b90efbbd5a02814a35248c689861538339a93bb089abed11"
     },
     "tools/update_manifest.py": {
       "bytes": 699,

@@ -1,4 +1,4 @@
-# Game Production Handoff Template v1.4 (English)
+# Game Production Handoff Template v1.5 (English)
 Created 2026-12-24. Reusable blank starter, NOT a finished game spec or verified game-specific research. Copy into a new project. While making a game, do not modify this master or another game's repo; at the end, add what was learned to the master's `research/LESSONS.md` when the owner agrees. Changes are listed in CHANGELOG.md. The project owner is James; Claude leads implementation, Astra handles original asset production and independent checks of work it did not make, unless the owner chooses otherwise.
 
 ## Order of work

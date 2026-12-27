@@ -15,10 +15,10 @@ def rows(path):
     if not f.is_file(): return []
     with f.open(newline="",encoding="utf-8") as inp: return [{k:(v or "") for k,v in r.items() if k} for r in csv.DictReader(inp)]
 cards=rows("qa/MATURITY_SCORECARD.csv")
-master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","AU1","AU2","AU3","MN1","MN2","MN3","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","GAP1"]
+master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","GAP1"]
 for c in master:
     if c not in {r.get("check_id") for r in cards}: errors.append("Maturity row removed: "+c)
-NA_OK={"CH1","DP4","DP5","DP6","ST1","MK4","MN1","MN2","MN3"}
+NA_OK={"CH1","DP4","DP5","DP6","ST1","MK4","MN1","MN2","MN3","MN4"}
 PROCESS={"AU3","MN1","MN2","FM3","FX1","UI1","UI4","UI5","UI6","LC2","PF1","PF2","MK2","MK4","GAP1"}
 def has_files(p):
     f=root/p

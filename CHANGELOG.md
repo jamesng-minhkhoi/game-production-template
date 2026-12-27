@@ -1,4 +1,9 @@
 # Template changes
+## 1.5 (2026-12-27)
+Reason: a check against the full list of what the owner had to correct by hand on the first game. Most of look, sound and content was already covered; collecting and store art upkeep were not.
+- New scorecard row MN4 (something rare to want, and a collection page). RT4 no longer forbids long prices for rare extras.
+- Store art: on the board from day one, owner approval before upload, both picture directions compared, checked again for every update (MK2).
+- Test runs are muted. Intake question 14. Lessons L26 to L29.
 ## 1.4 (2026-12-27)
 Reason: after version 1.0 went to the stores, the owner still had to point out by hand that the HUD looked AI-made, the cast had no clear roles, the player only steered, the content lasted a day or two, and the designs were impossible to follow.
 - New scorecard rows: UI5 (made by hand), UI6 (designed by moment), CH1 (cast and classes), CF3 (things to do in a fight), RT5 (how long it lasts). The first-level gate now needs UI5.

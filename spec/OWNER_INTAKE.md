@@ -19,5 +19,6 @@ If an answer is still missing after the first message, write `ASSUMED: <safest c
 | 11 | How long should a player still find something new: days, months or years? Are ranked play, seasons, or playing against others wanted, now or later? | TBD |
 | 12 | Which picture, 3D and sound tools may be used, and which one takes over when the first runs out of credits? | TBD |
 | 13 | What do you want to see before it is built? Default: every new look, character and screen style; not fixes or balance | TBD |
+| 14 | Should there be rare weapons, outfits or looks to collect? May any of them add power, and may those be sold? How long should a free player need for the best one? Recommended: yes, weeks to months, and always possible for free | TBD |
 
 The lead also checks free disk space (several builds need tens of GB), engine licence, SDK deadlines, and that the independent reviewer really answers, before promising any result.

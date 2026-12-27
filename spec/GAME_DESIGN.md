@@ -15,6 +15,7 @@ Status: TEMPLATE
 | Clearly different ways to win | TBD | | | | |
 | Enemy types, tougher versions, bosses (and what each forces the player to do) | TBD | | | | |
 | Minutes of play before content repeats | TBD | | | | |
+| Things to collect (weapons, outfits, looks), how many are rare, and days for a free player to earn the rarest | TBD | | | | |
 | Goals after the last mission; reasons to return tomorrow | TBD | | | | |
 
 - Choices follow one rule: the player should be able to say what is different about this run. Plain number boosts are filler and stay a minority.

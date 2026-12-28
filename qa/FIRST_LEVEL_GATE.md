@@ -12,7 +12,7 @@ The slice is the "Finished slice" in `spec/GAME_PROFILE.md`: often one level, bu
 - **The focus of play and at least two kinds of pressure,** one normal and one harder. If the game has only one kind, its easy and hard form; if the profile says `none`, two clearly different things a player can do.
 - **Core action, payoff and setback:** every row of `spec/GAME_FEEL.md` that can happen in the slice, with its sound.
 - **Sound:** everything the sound map in `spec/SOUND_MUSIC_BIBLE.md` lists for the slice: music where this game has it, results, background, every action and warning. A calm game may need little; what is there is finished. Follow the source rule in that file.
-- **HUD and result screen** in the look the owner chose, passing row UI5 (looks intended and belongs to this game).
+- **HUD and result screen** in the look the owner chose, built only after gate GU (`qa/UI_LOOK_GATE.md`) passed, and passing rows UI1, UI5, UI6 and UI7. Popups count: shop, pause, settings and every question.
 - **Shop in test mode, if the business model has one:** one of each kind of thing the game will sell or offer. Each can be reached from the home or result screen, and each reward really arrives. A paid game without a shop marks MN1 to MN3 as `NOT_APPLICABLE`, as `spec/GAME_PROFILE.md` describes.
 
 ## Order

@@ -44,9 +44,9 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
         d = root / f"qa/evidence/round-{n}"; d.mkdir(parents=True); (d / "a.txt").write_text("log")
     (root / "qa/evidence/slice.mp4").write_bytes(VIDEO); (root / "icon.png").write_bytes(b"\x89PNG....."); (root / "tap.wav").write_bytes(b"RIFF....WAVE")
     ev = "qa/evidence/round-3/a.txt"; days = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
-    put(root, "research/BENCHMARK.csv", [dict(evidence_id=f"E{i}", kind="game" if i < 20 else "official", title=f"Title {i}", studio="S", observed_date=TODAY, decision_family="design;market;monetization", source_url="u", observation="o", limitation="l") for i in range(22)])
+    put(root, "research/BENCHMARK.csv", [dict(evidence_id=f"E{i}", kind="game" if i < 20 else "official", title=f"Title {i}", studio="S", observed_date=TODAY, decision_family="design;market;monetization;ux", source_url="u", observation="o", limitation="l") for i in range(22)])
     dec = lambda id, family, value, why: dict(decision_id=id, decision_family=family, chosen_value=value, alternatives="b", evidence_ids="E1;E2", reasoning=why, acceptance_check="c", status="LOCKED")
-    put(root, "research/DECISIONS.csv", [dec("D1", "design", "a", "r"), dec("D2", "design", "a", "r"), dec("D5", "monetization", "a", "r"), dec("D3", "owner", "a", f"OWNER {TODAY}: yes please")] + ([dec("D4", "owner", "SILENT", f"OWNER {TODAY}: no sound")] if silent else []))
+    put(root, "research/DECISIONS.csv", [dec("D1", "design", "a", "r"), dec("D2", "design", "a", "r"), dec("D5", "monetization", "a", "r"), dec("D6", "ux", "a", "r"), dec("D3", "owner", "a", f"OWNER {TODAY}: yes please")] + ([dec("D4", "owner", "SILENT", f"OWNER {TODAY}: no sound")] if silent else []))
     q = lambda i: dict(question_id=f"Q{i}", loop=f"R{i}", type="judgement", decision_family="design", question="q", decision_at_stake="d", what_would_change_it="w", evidence_for="E1", evidence_against="E2" if i % 2 else "NONE_FOUND: searched ten games and two talks", sources_checked="6", last_changed_at_source="4", answer="a", confidence="HIGH", decision_id="D1", test_in_game="t", test_result="r", last_looked=TODAY, review_by=LATER, status="CONFIRMED")
     earn = dict(q(1), question_id="Q8", decision_family="monetization", decision_id="D5")
     aso = dict(q(4), question_id="Q7", decision_family="aso")
@@ -66,6 +66,10 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     gates += [g("GS", "OWNER_YES", observed="no, too plain", status="FAIL"), g("GS", "OWNER_YES", evidence_path="qa/evidence/slice.mp4")]
     gates += [g(x, "ALL") for x in ("G0", "G1", "G2", "G4", "G5", "GM")] + [g("G3", c) for c in ("BUY_ONCE", "CANCEL_PENDING", "RESTORE_REFUND", "AD_PAYS_ONCE", "NO_AD", "CONSENT")] + [g("G6", "ALL", platform=x) for x in ("iOS", "Android")]
     gates.append(g("G5", "STORE_ART_YES"))
+    # honest history: the first stranger named two parts
+    gates += [g("GU", "COLD_LOOK", status="FAIL"), g("GU", "COLD_LOOK"), g("GU", "SWAP_TEST")] + [g("GU", c, evidence_path="qa/evidence/look.png") for c in ("BUTTON_STATES", "OWNER_PICK")]
+    (root / "qa/evidence/look.png").write_bytes(b"\x89PNG.....")
+    put(root, "spec/UI_MOMENTS.csv", [dict(moment_id=f"U{i}", kind=k, screen="s", player_must_know="k", player_must_feel="f", container_thing="drawer of the counter", own_detail=f"holds thing {i}", picture="the thing", main_action="Keep", danger_action="Delete" if i == 4 else "none", removed="double outline", made_by="drawn", reference_ids="E1;E2", drawing_path="qa/evidence/look.png", status="PASS") for i, k in enumerate(("hud", "screen", "popup", "popup", "popup"))])
     for platform in ("iOS", "Android"):
         gates.append(g("GR", "OFFLINE_START", platform=platform, build="9", status="FAIL"))
         for c in ("CHANGES_SINCE_ROUND", "CLEAN_INSTALL", "OFFLINE_START", "SLOW_SERVICES", "UPDATE_KEEPS", "INTERRUPT", "BUY_AND_RESTORE", "ADS_SAFE", "ALL_LANGUAGES", "STORE_MATCH", "MEASURES_ARRIVE", "WAY_BACK"):
@@ -118,7 +122,7 @@ def cut_questions(root):
 def next_update(root): put(root, "qa/GATE_REPORT.csv", get(root, "qa/GATE_REPORT.csv") + [dict(gate_id="GR", check_id="CLEAN_INSTALL", platform="iOS", build="11", status="FAIL")])
 def old_question(**new): return change("research/QUESTIONS.csv", dict(question_id="Q9"), last_looked="2020-01-01", review_by="2020-01-20", **new)
 never_released = lambda root: put(root, "qa/GATE_REPORT.csv", [])
-P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"
+U = "spec/UI_MOMENTS.csv"; P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"
 Q, C, G, L = "research/QUESTIONS.csv", "qa/MATURITY_SCORECARD.csv", "qa/GATE_REPORT.csv", "release/LIVE_PLAN.csv"
 BREAKS = [  # stage, what is wrong, how, expected complaint
     ("concept", "profile not filled", lambda r: (r / "spec/GAME_PROFILE.md").write_text("TBD"), "Unfilled template spec/GAME_PROFILE.md"),
@@ -162,6 +166,20 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("content", "all sound waved away", change("creative/AUDIO_CUE_MANIFEST.csv", {}, status="NOT_APPLICABLE"), "NOT_APPLICABLE without the ID"),
     ("content", "no owner yes", drop(G, dict(gate_id="GS")), "no OWNER_YES"),
     ("content", "sound made by script", change("creative/AUDIO_CUE_MANIFEST.csv", {}, source_type="synthesized"), "not a real recording"),
+    ("ui", "interface never planned", lambda root: put(root, "spec/UI_MOMENTS.csv", []), "UI_MOMENTS has no popup"),
+    ("ui", "popup is just a box", change(U, dict(moment_id="U2"), container_thing="Rounded parchment panel"), "not a thing from this game's world: U2"),
+    ("ui", "same popup with other text", change(U, dict(kind="popup"), own_detail="title and buttons"), "differ in nothing but text: U2, U3, U4"),
+    ("ui", "delete is the loudest button", change(U, dict(moment_id="U4"), main_action="Delete"), "also the loudest one: U4"),
+    ("ui", "parts from a picture generator", change(U, dict(moment_id="U0"), made_by="generated"), "never generated: U0"),
+    ("ui", "no similar games", change(U, dict(moment_id="U1"), reference_ids="E1"), "at least two games that solve it: U1"),
+    ("ui", "reward without a picture", change(U, dict(moment_id="U3"), picture="none"), "no reason why: U3"),
+    ("ui", "none with an empty reason", change(U, dict(moment_id="U3"), picture="none: tbd"), "no reason why: U3"),
+    ("ui", "described, never drawn", change(U, dict(moment_id="U3"), drawing_path=""), "No drawing of this moment: U3"),
+    ("ui", "look only assumed", change("research/DECISIONS.csv", dict(decision_id="D6"), status="HYPOTHESIS"), "family ux"),
+    ("ui", "a stranger still names parts", change(G, dict(check_id="COLD_LOOK"), status="FAIL"), "no passing evidence for COLD_LOOK"),
+    ("ui", "owner never picked", drop(G, dict(check_id="OWNER_PICK")), "missing check OWNER_PICK"),
+    ("ui", "owner saw a description", change(G, dict(check_id="OWNER_PICK"), evidence_path="qa/evidence/round-3/a.txt"), "the picture itself: OWNER_PICK"),
+    ("content", "slice built before the look passed", drop(G, dict(gate_id="GU")), "missing check COLD_LOOK"),
     ("release", "answer never tested", change(Q, dict(question_id="Q1"), status="TESTING"), "named: Q1"),
     ("release", "offline start not tried", drop(G, dict(check_id="OFFLINE_START")), "missing check OFFLINE_START"),
     ("release", "offline start excused", change(G, dict(check_id="OFFLINE_START"), status="NOT_APPLICABLE", blocker="D2"), "no passing evidence for OFFLINE_START"),
@@ -213,6 +231,10 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
 ]
 T = "spec/TECH_ARCHITECTURE.md"; ARCH = "Architecture diagram, version matrix, API/schema, config paths and acceptance tests: decided"
 HONEST = [  # stage, what a careful person might do, how: must pass
+    ("release", "flat game without a world", change("spec/UI_MOMENTS.csv", {}, container_thing="TYPE_ONLY: large numerals, wide margins and one colour", made_by="type")),
+    ("release", "none that starts with a short word", change("spec/UI_MOMENTS.csv", dict(moment_id="U3"), picture="none: a plain list is faster to read")),
+    ("release", "popup that needs no picture", change("spec/UI_MOMENTS.csv", dict(moment_id="U3"), picture="none: settings are read, not looked at")),
+    ("release", "a real sheet of paper", change("spec/UI_MOMENTS.csv", dict(moment_id="U2"), container_thing="sheet of order paper under a clip")),
     ("release", "reviewer also made one picture they did not score", change("qa/MATURITY_SCORECARD.csv", dict(check_id="VA1"), builder="B", reviewer="C")),
     ("release", "own rows have no value in other games", change("qa/MATURITY_SCORECARD.csv", dict(check_id="X1"), reference_value="PROCESS", reference_evidence_ids="")),
     ("release", "answer as a diagram", text(T, ARCH, ARCH[:-7] + "\n```mermaid\ngraph LR\n  a --> b\n```")),
@@ -237,10 +259,10 @@ def main():
             shutil.copytree(SRC, root, ignore=shutil.ignore_patterns(".git", "__pycache__")); fill(root, *how, **options); return root
         for n, (kind, (skip, modules, options)) in enumerate(KINDS.items()):
             root = fresh(f"k{n}", skip, modules, **options)
-            for stage in ("template", "concept", "handoff", "content", "release", "live"):
+            for stage in ("template", "concept", "handoff", "ui", "content", "release", "live"):
                 code, out = run(root, stage)
                 if code: bad += 1; print(f"FAIL {kind}, stage {stage} should pass:\n{out}")
-        print(f"{len(KINDS)} kinds of game checked through 6 stages")
+        print(f"{len(KINDS)} kinds of game checked through 7 stages")
         for n, (stage, what, how, expect) in enumerate(BREAKS):
             root = fresh(f"b{n}"); how(root); code, out = run(root, stage)
             if not code or not re.search(re.escape(expect), out): bad += 1; print(f"FAIL {what}: expected '{expect}', got:\n{out}")

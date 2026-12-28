@@ -17,6 +17,8 @@ The interface looks as if one person decided every part of it, for this game. Th
 - **Tells that fail the row in any game:** glow or gloss on everything; line weight, spacing or corner shape that changes between pieces; ornament without a purpose; a default look that could belong to any app.
 - **Further tells in a game with a drawn world:** trim repeated like wallpaper; the same bevel on every piece; realistic texture over a stylised world; light from different sides; soft shadows where the world has hard ones; more wear or more softness than the world has.
 - Ask a reviewer who does not know how it was made: "Which parts look generated, and why?" Any named part is fixed.
+## Popups are things, not boxes (row UI7, gate GU)
+Read `research/UI_CRAFT.md`, then fill `spec/UI_MOMENTS.csv` before drawing. Each popup is a thing from this game's world with one detail of its own, shows a picture of what it is about, and has one loudest control, which is never the dangerous one. One shared frame with different text fails, however well the frame is made. Nothing is styled in the engine before `qa/UI_LOOK_GATE.md` passes.
 ## Screen inventory and state contract
 For each screen list ID, purpose, entrance/exit, route/modal, reference IDs, annotated layout with coordinates relative to safe area, all buttons/actions, data/format, default/empty/loading/locked/disabled/pressed/failure/offline, localization and accessibility, performance, acceptance screenshot. Include home, tutorial, choosing what to play, live play, paused, results, settings, errors, resume, and, where the game has them, upgrades, collection, shop, consent and purchase states.
 ## Live HUD spec

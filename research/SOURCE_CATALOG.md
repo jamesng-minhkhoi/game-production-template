@@ -7,6 +7,7 @@ These sources seed research; they are not 20-game evidence. Recheck live rules p
 - Google Play testing rule for new personal accounts: https://support.google.com/googleplay/android-developer/answer/14151465?hl=en
 These come from studios with large free games. They support the method (decide the numbers first, stop early, test with real people), not any target number for another kind of game.
 ## UI/art
+- HUD and popups: sources, patterns, tests and method are in `research/UI_CRAFT.md`.
 - Riot, gameplay visual clarity and prioritization: https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/
 - Riot VFX education: https://www.riotgames.com/en/artedu/visual-effects
 - For every new genre, inspect actual comparable HUD at first play, the busiest moment, and every other state the game has, across multiple device aspect ratios. Record visual hierarchy, touch ergonomics, state feedback, menus, typography and readability. Don't clone another game's assets.

@@ -1,4 +1,12 @@
 # Template changes
+## 2.5 (2026-12-29)
+Reason: a second game reached the owner with popups and a HUD that "look AI generated". The advice was already in the HUD bible, but nothing checked it before the look was built.
+- New gate GU in `qa/UI_LOOK_GATE.md` and checker stage `--stage ui`: comes before any styled interface; the game stays plain grey until then. `content` and `release` need it too.
+- New `spec/UI_MOMENTS.csv`: each HUD, screen and popup is a named thing with its own detail, picture, main and dangerous action. The checker refuses "panel", popups that differ only in text, a dangerous action as the loudest one, and generated parts.
+- New `research/UI_CRAFT.md`: what studios say, what 16 games' store pictures showed, the method, one-minute tests.
+- Scorecard row UI7. The first slice now also needs UI1, UI6 and UI7. Lesson L37.
+- Projects started before 2.5: add the two files, the empty CSV and row UI7, then run the gate on the current look.
+- Known limit: the checker cannot see whether something looks generated. COLD_LOOK and the owner's pick do that.
 ## 2.4 (2026-12-27)
 Reason: the owner asked for instructions for the game's website, which the stores need for submission.
 - New `release/WEBSITE.md` and `WEBSITE_PAGES.csv`: home page that presents the game, privacy, support, terms, account deletion, `app-ads.txt`, free hosting. Profile question `Players have accounts`.

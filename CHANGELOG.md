@@ -1,4 +1,12 @@
 # Template changes
+## 2.12 (2026-12-30)
+Reason: the owner found that a game in 15 languages gave the player no way to choose one.
+- "Changing the language" in `release/ASO_LOCALIZATION.md`: where, how to find it without reading the current language, what must not be lost.
+- New check `LANGUAGE_CHOICE` in gate GR, per platform on a real phone. It can be left out only by a game with one language.
+- Row LC1 and the screen list in `spec/HUD_UI_BIBLE.md` name the choice.
+- Lesson L44.
+- Projects started before 2.12: add the choice to the settings and the check to gate GR. A build already in review need not be pulled back; the choice goes into the next update.
+- Known limit: the checker sees that the test was done, not how easy the choice is to find.
 ## 2.11 (2026-12-30)
 Reason: the owner found a finished game's website to be a bare placeholder, and asked for pages designed from research and from the game itself, without one look for all.
 - New `research/WEBSITE_CRAFT.md`: a method, questions, very different examples, seven tests, signs of an undesigned page. It prescribes no layout.

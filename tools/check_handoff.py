@@ -16,8 +16,8 @@ master=["FM1","FM2","FM3","FM4","FM5","CF1","CF2","CF3","DP1","DP2","DP3","DP4",
 NA_OK={"FM4","CF2","CF3","CH1","DP1","DP2","DP3","DP4","DP5","DP6","DP7","ST1","RT1","RT2","RT3","RT4","RT5","MK4","MN1","MN2","MN3","MN4"}
 PROCESS={"AU3","MN1","MN2","FM3","FM5","FX1","UI1","UI4","UI5","UI6","UI7","LC2","PF1","PF2","MK2","MK4","GAP1"}
 SCORED_SLICE={"VA1","VA4","FX2","UI2","AU2"}
-GR_CHECKS=["CHANGES_SINCE_ROUND","CLEAN_INSTALL","OFFLINE_START","SLOW_SERVICES","UPDATE_KEEPS","INTERRUPT","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","STORE_MATCH","MEASURES_ARRIVE","WAY_BACK"]
-GR_NA={"SLOW_SERVICES","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","MEASURES_ARRIVE"}
+GR_CHECKS=["CHANGES_SINCE_ROUND","CLEAN_INSTALL","OFFLINE_START","SLOW_SERVICES","UPDATE_KEEPS","INTERRUPT","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","LANGUAGE_CHOICE","STORE_MATCH","MEASURES_ARRIVE","WAY_BACK"]
+GR_NA={"SLOW_SERVICES","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","LANGUAGE_CHOICE","MEASURES_ARRIVE"}
 KINDS={"game","official","talk","review","own_test"}
 TODAY=datetime.date.today()
 errors=[]
@@ -393,7 +393,7 @@ def check_candidate(released=False):
         for c in GR_CHECKS:
             r=newest.get(c)
             if not r: bad(f"Release candidate: missing check {c} for {platform} build {build}"); continue
-            if r["status"]=="NOT_APPLICABLE" and c in GR_NA and names_locked(r["blocker"]): continue
+            if r["status"]=="NOT_APPLICABLE" and c in GR_NA and names_locked(r["blocker"]) and not (c=="LANGUAGE_CHOICE" and len(languages())>1): continue
             if not passed(r) or not r["device_or_environment"]: bad(f"Release candidate: no passing evidence for {c} on {platform}")
             elif re.search(r"simulator|emulator",r["device_or_environment"],re.I): bad(f"Release candidate: {c} on {platform} needs a real phone")
     return builds

@@ -16,10 +16,23 @@ The default from the first release, without asking: `en, es, pt-BR, fr, de, it, 
 
 - **From the first screen on:** all text in one file per language, by key. No text in pictures or code. No sentence glued together from pieces; placeholders have names. Names of things stand in sentences that work without changing their ending.
 - **Letters:** check that the fonts have every sign of every language. Chinese, Japanese and Korean need fonts of their own; the same sign looks different in each. Chinese and Japanese lines break without spaces, so layout code must not wait for one.
-- **Which language:** the phone's; English for all others. Tell the build which languages it has (`CFBundleLocalizations` on iPhone, `localeConfig` on Android), or the store lists only one.
+- **Which language at the first start:** the phone's; if the game does not have it, the next one on the player's own list that it has; English last. Tell the build which languages it has (`CFBundleLocalizations` on iPhone, `localeConfig` on Android), or the store and the phone list only one.
+- **The player can change it:** see "Changing the language" below. Following the phone is a first guess, not the player's choice.
 - **Automatic check for each file:** same keys, same placeholders, no text left in English by mistake, length beside English, different things keep different names.
 - **Look at it:** play the automatic tour in German or Russian (long words) and in Japanese, at the smallest screen and largest text.
 - **Do it after the finished slice** and before store pictures: earlier, every changed sentence is changed 15 times.
+
+## Changing the language
+Every game with more than one language lets the player choose it inside the game. Phones are shared, set to a work language, or set to one the game does not have; some players want to practise a language, others prefer the original to a translation.
+- **Where:** in the settings, reachable from the first screen without playing. If the game shows a first text that must be understood (age, consent, a story), the choice is reachable there too.
+- **Findable by someone who cannot read the current language:** a globe or similar sign, and every language by its own name in its own letters ("Deutsch", "日本語"). No flags: they stand for countries.
+- **First entry: the phone's language.** Choosing it goes back to following the phone.
+- **It works at once** or after one clear restart, on every screen, including letters, line breaks, pictures with text, voices and messages sent later. It is kept after closing the game, and in saves from before the choice existed.
+- **Nothing is lost by it.** Progress, purchases and settings stay. Where the content itself depends on the language (word lists, quiz, voices to download), say what changes, and keep the progress of each language.
+- **Together with the phone's own setting per app** (iPhone; Android 13 and later): decide which one wins, usually the last choice made, and try both. That setting alone is not enough: it is outside the game, hard to find, and missing on older Android phones.
+- **How it looks** is this game's own. Two languages may be a switch; fifteen need a list that scrolls or a grid.
+
+Read on 2026-12-30, look again as a `fact` question: https://developer.android.com/guide/topics/resources/app-languages (in-app choice and the phone's setting kept in step). For iPhone, an answer by an Apple engineer in the developer forum says that an app cannot switch the system's own localization by itself: https://developer.apple.com/forums/thread/741550. A game that loads its own text files can still show any language; only system windows stay in the phone's.
 
 ## Name
 Use `research/NAMING.md`: chart numbers, shapes, rules and a half-hour method. Do not start that research again.

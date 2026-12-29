@@ -73,7 +73,7 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     put(root, "spec/FIRST_STEPS.csv", [dict(step_id=f"F{i}", unit="1", player_does="drags the piece", new_here="dragging" if i == 1 else "nothing", shown_without_words="a hand drags the real piece", forgives="lands from twice the distance", stuck_when="8 s without progress or 3 misses", help_grows="hand, then an offer", way_on="the piece is placed for the player, free", event_name=f"first_{i}" if not offline else "none: no measures", reference_ids="E1") for i in (1, 2, 3)])
     for platform in ("iOS", "Android"):
         gates.append(g("GR", "OFFLINE_START", platform=platform, build="9", status="FAIL"))
-        for c in ("CHANGES_SINCE_ROUND", "CLEAN_INSTALL", "OFFLINE_START", "SLOW_SERVICES", "UPDATE_KEEPS", "INTERRUPT", "BUY_AND_RESTORE", "ADS_SAFE", "ALL_LANGUAGES", "STORE_MATCH", "MEASURES_ARRIVE", "WAY_BACK"):
+        for c in ("CHANGES_SINCE_ROUND", "CLEAN_INSTALL", "OFFLINE_START", "SLOW_SERVICES", "UPDATE_KEEPS", "INTERRUPT", "BUY_AND_RESTORE", "ADS_SAFE", "ALL_LANGUAGES", "LANGUAGE_CHOICE", "STORE_MATCH", "MEASURES_ARRIVE", "WAY_BACK"):
             na = (c in ("BUY_AND_RESTORE", "ADS_SAFE") and "MN2" in skip) or (offline and c in ("SLOW_SERVICES", "MEASURES_ARRIVE"))
             gates.append(g("GR", c, platform=platform, status="NOT_APPLICABLE", blocker="D2") if na else g("GR", c, platform=platform))
     if {"MN1", "MN2"} <= skip: gates = [dict(r, status="NOT_APPLICABLE", blocker="D2 nothing sold") if r["gate_id"] == "G3" else r for r in gates]
@@ -197,6 +197,8 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("content", "slice built before the look passed", drop(G, dict(gate_id="GU")), "missing check COLD_LOOK"),
     ("release", "answer never tested", change(Q, dict(question_id="Q1"), status="TESTING"), "named: Q1"),
     ("release", "offline start not tried", drop(G, dict(check_id="OFFLINE_START")), "missing check OFFLINE_START"),
+    ("release", "language cannot be changed in the game", drop(G, dict(check_id="LANGUAGE_CHOICE")), "missing check LANGUAGE_CHOICE"),
+    ("release", "language choice excused with two languages", change(G, dict(check_id="LANGUAGE_CHOICE"), status="NOT_APPLICABLE", blocker="D2"), "no passing evidence for LANGUAGE_CHOICE"),
     ("release", "offline start excused", change(G, dict(check_id="OFFLINE_START"), status="NOT_APPLICABLE", blocker="D2"), "no passing evidence for OFFLINE_START"),
     ("release", "checks on different builds", change(G, dict(check_id="INTERRUPT"), build="8"), "missing check INTERRUPT"),
     ("release", "one platform not tried", drop(G, dict(platform="Android")), "no checks for android"),

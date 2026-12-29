@@ -1,4 +1,11 @@
 # Template changes
+## 2.6 (2026-12-29)
+Reason: the owner of a second game had to ask whether store setup, ASO, screenshots and the demo video were done. The instructions were there; the plan and the reports did not show the work.
+- New `release/STORE_PLAN.csv` with 21 jobs every game needs, and `release/STORE_PLAN.md` with the rules.
+- The checker needs rows started and done on time at `handoff`, `content`, `release` and `live`, refuses moved dates and removed rows, and prints the state of the store work at every stage.
+- Reports to the owner always include the store line. Lesson L38.
+- Projects started before 2.6: add both files, enter the true state, and expect new errors for rows that are late.
+- Known limit: the checker sees that proof exists, not that a console is really filled in.
 ## 2.5 (2026-12-29)
 Reason: a second game reached the owner with popups and a HUD that "look AI generated". The advice was already in the HUD bible, but nothing checked it before the look was built.
 - New gate GU in `qa/UI_LOOK_GATE.md` and checker stage `--stage ui`: comes before any styled interface; the game stays plain grey until then. `content` and `release` need it too.

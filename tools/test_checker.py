@@ -80,6 +80,9 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     offer = lambda k: dict(offer_id=k, kind=k, name="n", what_player_gets="g", why_they_want_it="w", first_seen_when="f", price_or_reward="p", limit="l", free_way="none: a look only", reference_ids="E1;E2", decision_id="D5", store_ids="id", status="PASS")
     put(root, "spec/OFFERS.csv", [offer(k) for k, on in (("purchase", "MN1" not in skip), ("advert", "adverts" in modules)) if on])
     (root / "text.txt").write_text("You swap, race or draw.")
+    plan = get(root, "release/STORE_PLAN.csv")
+    for r in plan: r.update(who="A", state="DONE", done_date=TODAY, evidence_path=ev)
+    put(root, "release/STORE_PLAN.csv", plan)
     p.write_text(p.read_text().replace("**Players have accounts:** decided", "**Players have accounts:** " + ("no" if offline else "yes, to keep progress")))
     site = ["home", "privacy", "support"] + (["terms"] if not offline or "MN1" not in skip else []) + ([] if offline else ["delete"]) + (["app-ads"] if "adverts" in modules else [])
     put(root, "release/WEBSITE_PAGES.csv", [dict(page=x, address="https://quiet-rivers.pages.dev/" + ("app-ads.txt" if x == "app-ads" else x), languages="en;pt-BR", used_in_stores_and_game="both", checked_date=TODAY, evidence_path=ev, owner_approved_date=TODAY, status="PASS") for x in site])
@@ -122,7 +125,7 @@ def cut_questions(root):
 def next_update(root): put(root, "qa/GATE_REPORT.csv", get(root, "qa/GATE_REPORT.csv") + [dict(gate_id="GR", check_id="CLEAN_INSTALL", platform="iOS", build="11", status="FAIL")])
 def old_question(**new): return change("research/QUESTIONS.csv", dict(question_id="Q9"), last_looked="2020-01-01", review_by="2020-01-20", **new)
 never_released = lambda root: put(root, "qa/GATE_REPORT.csv", [])
-U = "spec/UI_MOMENTS.csv"; P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"
+SP = "release/STORE_PLAN.csv"; U = "spec/UI_MOMENTS.csv"; P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"
 Q, C, G, L = "research/QUESTIONS.csv", "qa/MATURITY_SCORECARD.csv", "qa/GATE_REPORT.csv", "release/LIVE_PLAN.csv"
 BREAKS = [  # stage, what is wrong, how, expected complaint
     ("concept", "profile not filled", lambda r: (r / "spec/GAME_PROFILE.md").write_text("TBD"), "Unfilled template spec/GAME_PROFILE.md"),
@@ -221,6 +224,19 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("release", "round without research", change("qa/ROUND_LOG.csv", dict(round="2"), question_ids=""), "without a known research question: round 2"),
     ("release", "no go and stop numbers", change(L, {}, stop_value=""), "LIVE_PLAN row incomplete"),
     ("release", "gap found in last round", change("qa/ROUND_LOG.csv", dict(round="3"), new_high="1"), "still found critical or high"),
+    ("template", "store work deleted from the plan", drop(SP, dict(item_id="SCREENSHOTS")), "row removed: SCREENSHOTS"),
+    ("template", "store date moved to later", change(SP, dict(item_id="ACCOUNTS"), done_by="live"), "dates were moved: ACCOUNTS"),
+    ("template", "vague state", change(SP, dict(item_id="VIDEO"), state="nearly"), "unknown state: VIDEO"),
+    ("handoff", "store work forgotten at the start", change(SP, dict(item_id="SEARCH_RESEARCH"), state="NOT_STARTED"), "started by --stage handoff: SEARCH_RESEARCH"),
+    ("handoff", "nobody does the video", change(SP, dict(item_id="VIDEO"), who=""), "nobody is named for VIDEO"),
+    ("handoff", "owner blamed but never asked", change(SP, dict(item_id="ACCOUNTS"), state="WAITING_OWNER"), "what the owner was asked"),
+    ("content", "blocked without a reason", change(SP, dict(item_id="WEBSITE"), state="BLOCKED"), "BLOCKED without a reason: WEBSITE"),
+    ("content", "accounts still open", change(SP, dict(item_id="ACCOUNTS"), state="WAITING_OWNER", waiting_for="sign in", asked_owner_date=TODAY), "done by --stage content: ACCOUNTS"),
+    ("release", "store pictures only a draft", change(SP, dict(item_id="SCREENSHOTS"), state="WORKING"), "done by --stage release: SCREENSHOTS"),
+    ("release", "done without proof", change(SP, dict(item_id="DATA_FORMS"), evidence_path=""), "without a date and evidence: DATA_FORMS"),
+    ("release", "done on a day to come", change(SP, dict(item_id="DATA_FORMS"), done_date=LATER), "without a date and evidence: DATA_FORMS"),
+    ("release", "pictures called not needed", change(SP, dict(item_id="SCREENSHOTS"), state="NOT_APPLICABLE", waiting_for="D2"), "NOT_APPLICABLE is not allowed"),
+    ("live", "never sent", change(SP, dict(item_id="SUBMISSION"), state="WORKING"), "done by --stage live: SUBMISSION"),
     ("live", "game was never released", never_released, "Gate lacks passing evidence: G6"),
     ("live", "go against percentages", change(L, dict(measure_id="L1"), observed_value="3%", go_value="40%", stop_value="20%"), "go number was not reached: L1"),
     ("live", "words instead of numbers", change(L, dict(measure_id="L1"), observed_value="good"), "Not a plain number"),
@@ -245,6 +261,10 @@ HONEST = [  # stage, what a careful person might do, how: must pass
     ("release", "platforms in other words", text("spec/GAME_PROFILE.md", "iOS, Android", "`iOS` and `Android`.")),
     ("release", "owner decision without evidence rows", change("research/DECISIONS.csv", dict(decision_id="D3"), evidence_ids="")),
     ("release", "no promo video, by decision", change("creative/ASSET_MANIFEST.csv", dict(category="promo_video"), status="NOT_APPLICABLE", output_path="", review_evidence="D2")),
+    ("handoff", "store pictures wait for the final look", change("release/STORE_PLAN.csv", dict(done_by="release"), state="NOT_STARTED", done_date="", evidence_path="")),
+    ("handoff", "owner asked for the accounts", change("release/STORE_PLAN.csv", dict(item_id="ACCOUNTS"), state="WAITING_OWNER", waiting_for="sign in", asked_owner_date=TODAY, done_date="", evidence_path="")),
+    ("release", "ready but not sent yet", change("release/STORE_PLAN.csv", dict(done_by="live"), state="NOT_STARTED", done_date="", evidence_path="")),
+    ("release", "video left out by decision", change("release/STORE_PLAN.csv", dict(item_id="VIDEO"), state="NOT_APPLICABLE", waiting_for="D2")),
     ("release", "question retired", old_question(status="RETIRED", what_changed="pictures are uploaded")),
     ("release", "live test in words", change("research/QUESTIONS.csv", dict(question_id="Q1"), status="TESTING", test_in_game="LIVE: L1 on day 7")),
     ("live", "settled store fact is old after release", old_question()),

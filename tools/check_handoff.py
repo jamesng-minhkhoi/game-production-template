@@ -9,7 +9,7 @@ SPEC=["PRODUCT_BRIEF","GAME_PROFILE","GAME_DESIGN","GAME_FEEL","HUD_UI_BIBLE","A
 required=["START_HERE.md","AGENTS.md","CLAUDE.md","CLAUDE_START_PROMPT.md",*[f"spec/{s}.md" for s in SPEC],
  "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md","research/UI_CRAFT.md",
  "creative/CREATIVE_PACK.md","creative/ASSET_MANIFEST.csv","creative/AUDIO_CUE_MANIFEST.csv","creative/STORYBOARD.csv","creative/SOCIAL_COPY.md",
- "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv","release/ASO_LOCALIZATION.md","release/KEYWORDS.csv","release/LISTINGS.csv","release/WEBSITE.md","release/WEBSITE_PAGES.csv",
+ "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv","release/ASO_LOCALIZATION.md","release/KEYWORDS.csv","release/LISTINGS.csv","release/STORE_PLAN.md","release/STORE_PLAN.csv","release/WEBSITE.md","release/WEBSITE_PAGES.csv",
  "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/UI_LOOK_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json","spec/OFFERS.csv","spec/UI_MOMENTS.csv"]
 master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","UI7","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","MK6","GAP1"]
 # Rows that a kind of game can make meaningless. Keep the same list in spec/GAME_PROFILE.md.
@@ -362,7 +362,62 @@ def check_candidate(released=False):
             elif re.search(r"simulator|emulator",r["device_or_environment"],re.I): bad(f"Release candidate: {c} on {platform} needs a real phone")
     return builds
 
+# Store work every game has: item -> (start by, done by). Keep the same list in release/STORE_PLAN.csv.
+STORE_ITEMS={"ACCOUNTS":("handoff","content"),
+ "NAME_AND_IDS":("handoff","content"),
+ "MARKET":("handoff","content"),
+ "SEARCH_RESEARCH":("handoff","content"),
+ "STORE_ART_DIRECTION":("handoff","content"),
+ "STORE_RECORDS":("content","release"),
+ "TEST_CHANNELS":("content","release"),
+ "WEBSITE":("content","release"),
+ "PRODUCTS":("content","release"),
+ "ICON":("content","release"),
+ "STORE_TEXT":("content","release"),
+ "SCREENSHOTS":("release","release"),
+ "STORE_BANNER":("release","release"),
+ "VIDEO":("release","release"),
+ "SOCIAL_AND_PRESS":("release","release"),
+ "DATA_FORMS":("release","release"),
+ "RATING_FORMS":("release","release"),
+ "REVIEW_NOTES":("release","release"),
+ "STORE_MATCH_CHECK":("release","release"),
+ "SUBMISSION":("live","live"),
+ "PAGE_AFTER_RELEASE":("live","live")}
+STORE_NA={"PRODUCTS","STORE_BANNER","VIDEO","SOCIAL_AND_PRESS"}
+STORE_STATES={"NOT_STARTED","WORKING","WAITING_OWNER","BLOCKED","DONE","NOT_APPLICABLE"}
+STORE_ORDER=["handoff","content","release","live"]
+def store_rows(): return {r["item_id"]:r for r in rows("release/STORE_PLAN.csv")}
+def check_store_plan(now):
+    """Store work is on the plan from the first day: started and done on time, dates not moved."""
+    late=lambda by: STORE_ORDER.index(by)<=STORE_ORDER.index(now)
+    for id,(start,done) in STORE_ITEMS.items():
+        r=store_rows().get(id)
+        if not r: continue
+        state=r["state"]
+        if not r["who"]: bad("Store plan: nobody is named for "+id)
+        if state=="NOT_APPLICABLE":
+            if id not in STORE_NA or not names_locked(r["waiting_for"]): bad("Store plan: NOT_APPLICABLE is not allowed, or lacks the ID of a LOCKED decision: "+id)
+            continue
+        if state=="DONE":
+            if not date(r["done_date"]) or date(r["done_date"])>TODAY or not evidence(r["evidence_path"]): bad("Store plan: DONE without a date and evidence: "+id)
+            continue
+        if state=="WAITING_OWNER" and not (r["waiting_for"] and date(r["asked_owner_date"])): bad("Store plan: say what the owner was asked, and when: "+id)
+        if state=="BLOCKED" and not r["waiting_for"]: bad("Store plan: BLOCKED without a reason: "+id)
+        if late(done): bad("Store plan: should be done by --stage "+done+": "+id+" ("+(state or "empty")+")")
+        elif late(start) and state=="NOT_STARTED": bad("Store plan: should have started by --stage "+start+": "+id)
+def store_line():
+    count=lambda s: [i for i in STORE_ITEMS if store_rows().get(i,{}).get("state","NOT_STARTED")==s]
+    line="Store work: "+", ".join(f"{len(count(s))} {s.lower().replace('_',' ')}" for s in ["DONE","WORKING","WAITING_OWNER","BLOCKED","NOT_STARTED","NOT_APPLICABLE"])
+    return line+("; waiting for the owner: "+", ".join(count("WAITING_OWNER")) if count("WAITING_OWNER") else "")
+for id,(start,done) in STORE_ITEMS.items():
+    r=store_rows().get(id)
+    if not r: bad("Store plan: row removed: "+id); continue
+    if (r["start_by"],r["done_by"])!=(start,done): bad("Store plan: dates were moved: "+id)
+    if r["state"] not in STORE_STATES: bad("Store plan: unknown state: "+id)
+
 # ---------- stages ----------
+if stage in STORE_ORDER: check_store_plan(stage)
 if stage=="concept":
     check_profile(); check_questions(["R0"]); check_concept()
 if stage in {"ui","content","release"}: check_look()
@@ -463,6 +518,7 @@ if stage=="live":
         if r["decision"]=="GO" and None not in (go,stop,seen) and (seen<go if go>=stop else seen>go): bad("Live: GO, but the go number was not reached: "+id)
         if not date(r["observed_date"]) or not evidence(r["evidence_path"]): bad("Live: no date or evidence for "+id)
 print(f"Stage: {stage}; required files: {len(required)}; structural errors: {len(errors)}")
+print(store_line())
 for e in errors: print("- "+e)
 print("Structure only. Verify cohort relevance, evidence, quality, real builds and approvals independently.")
 sys.exit(bool(errors))

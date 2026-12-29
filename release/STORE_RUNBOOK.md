@@ -2,6 +2,7 @@
 Status: TEMPLATE
 ## Research and prepare
 Recheck current store SDK/build/signing/device requirement, package/bundle uniqueness, trademark/public conflict screen and actual console identity. Use exact owner-approved account/team/app. No sign-in secret in chat. No creation in unrelated accounts, no duplicate records due to name change. Confirm current fee program and terms/associated accounts; accept legal terms only by owner. Scope countries and languages explicitly; check licenses, local ratings, privacy/data safety, consent, ads, deletion/support, accessibility, export compliance, reviewer access and billing/SDK policies. Verify device availability (desktop/headset form factors can be enabled without a native port); don't inadvertently support untested form factors. Identify applicable new Play account testing gates.
+The list of all store work, with dates and state, is `release/STORE_PLAN.csv`; this file says how.
 ## Things that take days
 Check each one in the first week, start what can be started, and put the open ones on the owner's board. Look up the current rule; these were seen in 2026.
 

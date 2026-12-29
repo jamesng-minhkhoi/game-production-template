@@ -7,9 +7,9 @@ p.add_argument("--stage", choices=["template","concept","handoff","ui","content"
 stage=p.parse_args().stage
 SPEC=["PRODUCT_BRIEF","GAME_PROFILE","GAME_DESIGN","GAME_FEEL","HUD_UI_BIBLE","ART_ASSET_BIBLE","SOUND_MUSIC_BIBLE","ECONOMY_MONETIZATION","TECH_ARCHITECTURE","OWNER_INTAKE","PLAN_BUDGET"]
 required=["START_HERE.md","AGENTS.md","CLAUDE.md","CLAUDE_START_PROMPT.md",*[f"spec/{s}.md" for s in SPEC],
- "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md","research/UI_CRAFT.md","research/FIRST_MINUTES.md","research/NAMING.md","tools/name_check.py",
+ "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md","research/UI_CRAFT.md","research/FIRST_MINUTES.md","research/WEBSITE_CRAFT.md","research/NAMING.md","tools/name_check.py",
  "creative/CREATIVE_PACK.md","creative/ASSET_MANIFEST.csv","creative/AUDIO_CUE_MANIFEST.csv","creative/STORYBOARD.csv","creative/SOCIAL_COPY.md",
- "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv","release/ASO_LOCALIZATION.md","release/KEYWORDS.csv","release/LISTINGS.csv","release/STORE_PLAN.md","release/STORE_PLAN.csv","release/WEBSITE.md","release/WEBSITE_PAGES.csv",
+ "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv","release/ASO_LOCALIZATION.md","release/KEYWORDS.csv","release/LISTINGS.csv","release/STORE_PLAN.md","release/STORE_PLAN.csv","release/WEBSITE.md","release/WEBSITE_PAGES.csv","release/SITE_BRIEF.csv",
  "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/UI_LOOK_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json","spec/OFFERS.csv","spec/UI_MOMENTS.csv","spec/FIRST_STEPS.csv"]
 master=["FM1","FM2","FM3","FM4","FM5","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","UI7","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","MK6","GAP1"]
 # Rows that a kind of game can make meaningless. Keep the same list in spec/GAME_PROFILE.md.
@@ -304,6 +304,21 @@ def check_website():
         if name=="app-ads" and not re.fullmatch(r"https://[^/]+/app-ads\.txt",r["address"]): bad("app-ads.txt must be at the top of the site")
         if r["status"]!="PASS" or not r["languages"] or not r["used_in_stores_and_game"] or not date(r["checked_date"]) or not evidence(r["evidence_path"]): bad("Website page not checked live: "+name)
         if not date(r["owner_approved_date"]): bad("Website page not approved by the owner: "+name)
+BRIEF={"content":["STUDIED","ONLY_OURS","ACTION","VISITOR","IDEA_1","IDEA_2","PICK","NOT_THE_SAME"],"release":["FIVE_SECONDS","LARGEST_GAP","SCORE"]}
+def check_site_brief():
+    """The home page grows out of this game: pages studied, ideas compared, result judged by someone else. Whether it looks good needs a reader."""
+    brief={r["item_id"]:r for r in rows("release/SITE_BRIEF.csv")}
+    for id in BRIEF["content"]+(BRIEF["release"] if stage=="release" else []):
+        r=brief.get(id)
+        if not r or not r["answer"] or r["answer"].upper()=="TBD" or not r["answered_by"] or not date(r["answered_date"]) or date(r["answered_date"])>TODAY: bad("Website brief not answered: "+id); continue
+        if id=="STUDIED" and len({u.rstrip("/.,;)").casefold() for u in re.findall(r"https?://[^\s;,]+",r["answer"])})<5: bad("Website brief: fewer than five pages of other games studied")
+        if id in BRIEF["release"] and not evidence(r["evidence_path"]): bad("Website brief lacks evidence: "+id)
+    answer=lambda id: brief.get(id,{}).get("answer","").casefold()
+    if answer("IDEA_1") and answer("IDEA_1")==answer("IDEA_2"): bad("Website brief: the two ideas are the same")
+    if stage=="release" and answer("SCORE"):
+        found=re.match(r"\d+(\.\d+)?",answer("SCORE"))
+        if not found or not 8<=float(found[0])<=10: bad("The home page needs a score of 8 or more")
+        if brief["SCORE"]["answered_by"].casefold()==brief.get("PICK",{}).get("answered_by","").casefold(): bad("The home page was scored by its own maker")
 PICTURES={".png",".jpg",".jpeg",".webp",".mp4",".mov"}
 def check_look():
     """The look of the interface is planned moment by moment, tried on a stranger and picked by the owner before it is built."""
@@ -448,7 +463,7 @@ if stage in {"handoff","content","release"}:
     for path in required:
         if path.endswith(".md") and path.startswith("spec/" if stage!="release" else ("spec/","creative/","release/")): check_filled(path,stage=="release")
 if stage=="content":
-    check_slice()
+    check_slice(); check_site_brief()
     for r in cards:
         id=r["check_id"]
         if r["status"]=="NOT_APPLICABLE": continue
@@ -458,7 +473,7 @@ if stage=="content":
             if not evidence(r["evidence_path"]): bad("First slice: no evidence file: "+id)
     check_sources(check_manifest("creative/AUDIO_CUE_MANIFEST.csv","Sound","cue_id"))
 if stage=="release":
-    check_slice(); check_listings(); check_website()
+    check_slice(); check_listings(); check_website(); check_site_brief()
     for r in cards:
         id=r["check_id"]
         if r["status"]=="NOT_APPLICABLE": continue

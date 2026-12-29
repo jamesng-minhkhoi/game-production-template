@@ -87,6 +87,9 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     p.write_text(p.read_text().replace("**Players have accounts:** decided", "**Players have accounts:** " + ("no" if offline else "yes, to keep progress")))
     site = ["home", "privacy", "support"] + (["terms"] if not offline or "MN1" not in skip else []) + ([] if offline else ["delete"]) + (["app-ads"] if "adverts" in modules else [])
     put(root, "release/WEBSITE_PAGES.csv", [dict(page=x, address="https://quiet-rivers.pages.dev/" + ("app-ads.txt" if x == "app-ads" else x), languages="en;pt-BR", used_in_stores_and_game="both", checked_date=TODAY, evidence_path=ev, owner_approved_date=TODAY, status="PASS") for x in site])
+    brief = get(root, "release/SITE_BRIEF.csv")
+    for r in brief: r.update(answer={"STUDIED": " ".join(f"https://game{i}.example/" for i in range(5)), "SCORE": "8.5, the river is the page"}.get(r["item_id"], "answer " + r["item_id"]), answered_by="B" if r["needed_from"] == "release" else "A", answered_date=TODAY, evidence_path=ev)
+    put(root, "release/SITE_BRIEF.csv", brief)
     places = [(s, l) for s in ("ios", "android") for l in ("en", "pt-BR")]
     put(root, "release/KEYWORDS.csv", [dict(store=s, language=l, phrase=f"phrase {i}", why_players_type_it="w", games_seen="a;b", searched_date=TODAY) for s, l in places for i in range(5)])
     put(root, "release/LISTINGS.csv", [dict(store=s, language=l, store_locale=l, app_name="Quiet Rivers", subtitle_or_short="Calm little journeys", search_words="relax,boat,water" if s == "ios" else "", description_path="text.txt", pictures_in_language="yes", written_by="A", checked_by="B", checked_date=TODAY, status="PASS") for s, l in places])
@@ -126,7 +129,7 @@ def cut_questions(root):
 def next_update(root): put(root, "qa/GATE_REPORT.csv", get(root, "qa/GATE_REPORT.csv") + [dict(gate_id="GR", check_id="CLEAN_INSTALL", platform="iOS", build="11", status="FAIL")])
 def old_question(**new): return change("research/QUESTIONS.csv", dict(question_id="Q9"), last_looked="2020-01-01", review_by="2020-01-20", **new)
 never_released = lambda root: put(root, "qa/GATE_REPORT.csv", [])
-FS = "spec/FIRST_STEPS.csv"; SP = "release/STORE_PLAN.csv"; U = "spec/UI_MOMENTS.csv"; P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"
+FS = "spec/FIRST_STEPS.csv"; SP = "release/STORE_PLAN.csv"; U = "spec/UI_MOMENTS.csv"; P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"; SB = "release/SITE_BRIEF.csv"
 Q, C, G, L = "research/QUESTIONS.csv", "qa/MATURITY_SCORECARD.csv", "qa/GATE_REPORT.csv", "release/LIVE_PLAN.csv"
 BREAKS = [  # stage, what is wrong, how, expected complaint
     ("content", "first steps not planned", lambda root: put(root, FS, []), "FIRST_STEPS needs every step"),
@@ -227,6 +230,13 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("release", "writer checked own text", change(P, {}, checked_by="A"), "not read by a second person"),
     ("release", "search never researched", drop(Q, dict(question_id="Q7")), "family aso"),
     ("release", "no page that presents the game", drop(W, dict(page="home")), "Website lacks the page home"),
+    ("content", "website without its own idea", change(SB, dict(item_id="ONLY_OURS"), answer=""), "Website brief not answered: ONLY_OURS"),
+    ("content", "website brief thrown away", lambda root: put(root, SB, []), "Website brief not answered: PICK"),
+    ("content", "one page studied five times", change(SB, dict(item_id="STUDIED"), answer="https://a.example https://a.example/ https://A.example, https://a.example; https://a.example."), "fewer than five pages"),
+    ("content", "one idea written twice", change(SB, dict(item_id="IDEA_2"), answer="answer IDEA_1"), "the two ideas are the same"),
+    ("release", "placeholder home page", change(SB, dict(item_id="SCORE"), answer="3, a heading and links"), "needs a score of 8"),
+    ("release", "home page scored by its maker", change(SB, dict(item_id="SCORE"), answered_by="A"), "scored by its own maker"),
+    ("release", "nobody new saw the home page", change(SB, dict(item_id="FIVE_SECONDS"), evidence_path=""), "Website brief lacks evidence: FIVE_SECONDS"),
     ("release", "accounts without a deletion page", drop(W, dict(page="delete")), "Website lacks the page delete"),
     ("release", "privacy page only on this computer", change(W, dict(page="privacy"), address="http://localhost/privacy"), "no public https address: privacy"),
     ("release", "advert file in a sub-folder", change(W, dict(page="app-ads"), address="https://quiet-rivers.pages.dev/x/app-ads.txt"), "top of the site"),

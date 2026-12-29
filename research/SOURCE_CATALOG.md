@@ -9,6 +9,7 @@ These come from studios with large free games. They support the method (decide t
 ## First minutes
 - Beginnings, guides, difficulty and players who leave: findings, sources and their limits are in `research/FIRST_MINUTES.md`.
 ## UI/art
+- The game's website: pages seen, guides, method and tests are in `research/WEBSITE_CRAFT.md`.
 - HUD and popups: sources, patterns, tests and method are in `research/UI_CRAFT.md`.
 - Riot, gameplay visual clarity and prioritization: https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/
 - Riot VFX education: https://www.riotgames.com/en/artedu/visual-effects

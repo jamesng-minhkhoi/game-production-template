@@ -1,11 +1,11 @@
 # The game's website
-Status: READY. This file is process. Fill `release/WEBSITE_PAGES.csv`.
+Status: READY. This file is process. Fill `release/SITE_BRIEF.csv` before designing the home page and `release/WEBSITE_PAGES.csv` for the addresses. How to find this game's own page: `research/WEBSITE_CRAFT.md`.
 
 The stores need public web addresses before they accept a game, and players and press need one page that sells it. Build one small site that does both, in this game's repo (`site/`). It never contains a playable version unless the owner asks for one.
 
 ## Two steps
-1. **Early, plain:** privacy, support and, if needed, account deletion pages, before the first store records are filled in. Test channels and services ask for these links.
-2. **With the store art, finished:** the home page that presents the game, in the final look, from the same approved art and texts as the store pages.
+1. **Early, plain:** privacy, support and, if needed, account deletion pages, before the first store records are filled in. Test channels and services ask for these links. Until step 2 is done, the top address leads to the support page or is not given to anyone; **a plain page is never the home page**, not even for a few days, because the stores and testers already link to it.
+2. **With the store art, finished:** the home page that presents the game, in the final look, built out of this game's own world. The website is a job of its own with its own idea, not the store pictures on a page. If the release cannot wait for it, the owner says so and the store's marketing address stays empty; it is not filled with a stopgap.
 
 ## Pages
 | page | Needed | What it must have |
@@ -20,11 +20,11 @@ The stores need public web addresses before they accept a game, and players and 
 Legal texts describe what this build really does, checked against the code and every added service. The owner approves them; the lead does not invent a company, address or promise.
 
 ## Home page
-Study the sites of the five closest games first. Then:
+The look, the order and the number of parts are open: they come from the game, by the method in `research/WEBSITE_CRAFT.md`. What every home page has to achieve, however it does it:
 - **First screen:** the game's logo, its one-sentence promise, the strongest picture or a short muted clip of real play, and the store buttons. A visitor knows in five seconds what the player does.
-- **Below:** three or four things that make it different, each with a real picture; the trailer; languages and devices; links to support, privacy and a press kit.
+- **Further down, in whatever form suits the game:** real play in motion, what makes it different, an answer to what visitors doubt, languages and devices, links to support and privacy, a press kit if press is expected.
 - **Store buttons** use the official badges by the stores' current rules and lead to the right page. Before release they say the truth ("coming soon"), never a dead link.
-- **It belongs to the game:** same letters, colours and art. A ready-made template look fails. Score it like the store pictures, 8 or higher from a reviewer who did not build it.
+- **It belongs to the game:** same letters, colours and art. A ready-made look fails, and so does the page of our last game in new colours. Score it like the store pictures, 8 or higher from a reviewer who did not build it.
 - **Phone first:** readable at 360 pixels wide, no sideways scrolling, pictures compressed, quick on mobile data, keyboard and screen reader usable, no sound that starts by itself.
 - **Being found and shared:** title and description per language, one address per language with `hreflang` links, a sharing picture, icon, `sitemap.xml`, and `robots.txt` that does not block the pages or `app-ads.txt`.
 - **No trackers by default.** If visitors are counted, the privacy page says so, and consent is asked where the law needs it.

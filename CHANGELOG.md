@@ -1,4 +1,12 @@
 # Template changes
+## 2.11 (2026-12-30)
+Reason: the owner found a finished game's website to be a bare placeholder, and asked for pages designed from research and from the game itself, without one look for all.
+- New `research/WEBSITE_CRAFT.md`: a method, questions, very different examples, seven tests, signs of an undesigned page. It prescribes no layout.
+- New `release/SITE_BRIEF.csv`: pages studied, what is only this game's, two ideas, the pick, and a stranger's words. The planning rows are needed from `--stage content`, the judged result for `--stage release`.
+- `release/WEBSITE.md`: a plain page is never the home page; look and order are open.
+- Lesson L43.
+- Projects started before 2.11: add the two files and expect new errors until the brief is answered.
+- Known limit: the checker sees that the work was done and judged by someone else, not that the page is beautiful.
 ## 2.10 (2026-12-29)
 Reason: the owner found the first levels of a finished game too hard for new players, which costs players and income.
 - New `research/FIRST_MINUTES.md`: easier first, then show, then always a way on; the help ladder; what that means in nine kinds of game and in games that are hard on purpose; evidence with its limits.

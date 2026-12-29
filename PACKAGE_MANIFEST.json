@@ -1,13 +1,13 @@
 {
-  "version": "2.10",
+  "version": "2.11",
   "files": {
     "AGENTS.md": {
       "bytes": 7567,
       "sha256": "be47d376046191c5c35528e293fa22ba19638ad9373961bf8e8c3e33f84d6ba4"
     },
     "CHANGELOG.md": {
-      "bytes": 11084,
-      "sha256": "3a8b3673ffdabba3dd2ed587a8214cef327e46dcb15d575260682cf3743da89c"
+      "bytes": 11952,
+      "sha256": "4880ff67d3fe67d00a4877bb8a071825f18eab72c3ecf5bc34173147ca48ceac"
     },
     "CLAUDE.md": {
       "bytes": 802,
@@ -18,8 +18,8 @@
       "sha256": "9a9a747db838416c3fcb3c0b52792ef4a64920296067d2118d212d709a29a79d"
     },
     "START_HERE.md": {
-      "bytes": 4699,
-      "sha256": "c6a2f770a6d69530a6c50bc90165944d95f31ad932a2a2971700eb734f549a90"
+      "bytes": 4731,
+      "sha256": "e1a3f89a59eb5e1ece7836bc66d0baaa9be6ed635b26beb6cbaccbcddb382f11"
     },
     "creative/ASSET_MANIFEST.csv": {
       "bytes": 218,
@@ -101,9 +101,13 @@
       "bytes": 155,
       "sha256": "1f81403cf44cd332bf373e3af00c9d8d1a2db7d09c8af29647afdf94f1c9a430"
     },
+    "release/SITE_BRIEF.csv": {
+      "bytes": 1063,
+      "sha256": "5cc991f366716771fe5aabe87bd6fde00da7778f8a356626cc944552bbbd4a89"
+    },
     "release/STORE_PLAN.csv": {
-      "bytes": 4703,
-      "sha256": "b9bb796836ca756792ff676f9251d3eee1b44feed7c93fd3a04f272e845dbb9f"
+      "bytes": 4770,
+      "sha256": "6bb56807a7de87c74b81dbe0e3f1a45533be8fcb8757599ee4494c0584fbed7f"
     },
     "release/STORE_PLAN.md": {
       "bytes": 3407,
@@ -114,8 +118,8 @@
       "sha256": "45e6acbf42d5f7e9b391f665da324b0e99309b578d97b17265377afd824b0a1b"
     },
     "release/WEBSITE.md": {
-      "bytes": 5548,
-      "sha256": "a047f7d5bcf375006460c0f50f3ab890ab6e1926aaa8711197a5bd23f9eb560a"
+      "bytes": 6323,
+      "sha256": "9c878fee7590a239799c3eb7aca9bbebde0eb70ae792a6138469664bf7423836"
     },
     "release/WEBSITE_PAGES.csv": {
       "bytes": 101,
@@ -134,8 +138,8 @@
       "sha256": "1ae62e379250013e5f7354b614301909d593c1bca612d11be9143441a3f7eae0"
     },
     "research/LESSONS.md": {
-      "bytes": 10565,
-      "sha256": "c4332d1933e0e56324889460c8a8b8c6e0849a932717335e919adc4f6ae1c710"
+      "bytes": 10965,
+      "sha256": "931987bcde6e0a867bfc4c832c5912b37922fa362a406531532f777b224d16e6"
     },
     "research/NAMING.md": {
       "bytes": 5342,
@@ -154,12 +158,16 @@
       "sha256": "83c62e852baa6c2a3d63202842acb50ef6e06ea05a64116a2fb7e676b65c5850"
     },
     "research/SOURCE_CATALOG.md": {
-      "bytes": 4611,
-      "sha256": "68507849803036495b2462f071db2ac7a7f03be58cdb5a471992f5553c5d99ff"
+      "bytes": 4706,
+      "sha256": "383427218e6b9d5ccf6d579c4492d446d61e6c4c0ffe2f046a4bf74b946245c0"
     },
     "research/UI_CRAFT.md": {
       "bytes": 6249,
       "sha256": "74f187633b90903a72968021340f454fa54249836dc4400fa2844d6333f67cfe"
+    },
+    "research/WEBSITE_CRAFT.md": {
+      "bytes": 7479,
+      "sha256": "6926bfa4469d3cf2c0e247d263f15e998ab7a655e81b12854ff4abeef503d5ee"
     },
     "spec/ART_ASSET_BIBLE.md": {
       "bytes": 2703,
@@ -218,8 +226,8 @@
       "sha256": "f5a62aa84e862f11ec1586b9733926ae3d2e23497c84ec9ebe1476c5065a0137"
     },
     "tools/check_handoff.py": {
-      "bytes": 43297,
-      "sha256": "bc19439922c778fb56d93af71d0559ed97b3eaf978c0ee0510ebcc43bb1beffc"
+      "bytes": 44927,
+      "sha256": "6793e163b512a8555c6b79b6f3c39dd2249a5f6e2a3d6375965d5a3d5b9fec2b"
     },
     "tools/form_labels.json": {
       "bytes": 8055,
@@ -230,8 +238,8 @@
       "sha256": "57476a96c18d7bdbea4366057af8526b778f54a7c7aa2d329b4fe336979b621b"
     },
     "tools/test_checker.py": {
-      "bytes": 36130,
-      "sha256": "57e54b8e504753343b3b66e257d38608e4134e51cddcac663c02fc39930812b6"
+      "bytes": 37560,
+      "sha256": "e9f16003f7b39a95435b6a42fa1b64da84cd3a8ac064ffcae8ca1334b74dabf7"
     },
     "tools/update_manifest.py": {
       "bytes": 1872,

@@ -1,13 +1,13 @@
 {
-  "version": "2.8",
+  "version": "2.9",
   "files": {
     "AGENTS.md": {
       "bytes": 7265,
       "sha256": "91c0e0877165d54d2dad619e1037076c1ef64dff1485252214126f97ebb365b6"
     },
     "CHANGELOG.md": {
-      "bytes": 9932,
-      "sha256": "b86478f890a67767f22e39f11b4e0592050e090afdfdd9617a0f0e5f35b44b8c"
+      "bytes": 10151,
+      "sha256": "817893ef618817c761abd17bcafabc62101319956930fa64edaf30eed100a44b"
     },
     "CLAUDE.md": {
       "bytes": 802,
@@ -110,8 +110,8 @@
       "sha256": "2b77b0790b6cca953580659b5336ca40c2848ec66e5b532bdcc9f672a61ea5eb"
     },
     "release/STORE_RUNBOOK.md": {
-      "bytes": 6677,
-      "sha256": "133b1fb981db59804e94aa5c532acaf8db5037bdf65067734fac31cbcce1ab48"
+      "bytes": 7892,
+      "sha256": "45e6acbf42d5f7e9b391f665da324b0e99309b578d97b17265377afd824b0a1b"
     },
     "release/WEBSITE.md": {
       "bytes": 5548,

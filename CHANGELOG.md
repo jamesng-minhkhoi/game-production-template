@@ -1,4 +1,7 @@
 # Template changes
+## 2.9 (2026-12-29)
+Reason: first store pages in 15 languages and first upload, done in the browser.
+- "Fifteen languages in the store pages" in `release/STORE_RUNBOOK.md`: the order that works, and the slips to avoid.
 ## 2.8 (2026-12-29)
 Reason: the owner tried a finished game and found it in English only. All popular languages are now the default.
 - "Languages every game speaks" in `release/ASO_LOCALIZATION.md`: 15 languages and how to build for them.

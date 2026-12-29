@@ -70,6 +70,7 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     gates += [g("GU", "COLD_LOOK", status="FAIL"), g("GU", "COLD_LOOK"), g("GU", "SWAP_TEST")] + [g("GU", c, evidence_path="qa/evidence/look.png") for c in ("BUTTON_STATES", "OWNER_PICK")]
     (root / "qa/evidence/look.png").write_bytes(b"\x89PNG.....")
     put(root, "spec/UI_MOMENTS.csv", [dict(moment_id=f"U{i}", kind=k, screen="s", player_must_know="k", player_must_feel="f", container_thing="drawer of the counter", own_detail=f"holds thing {i}", picture="the thing", main_action="Keep", danger_action="Delete" if i == 4 else "none", removed="double outline", made_by="drawn", reference_ids="E1;E2", drawing_path="qa/evidence/look.png", status="PASS") for i, k in enumerate(("hud", "screen", "popup", "popup", "popup"))])
+    put(root, "spec/FIRST_STEPS.csv", [dict(step_id=f"F{i}", unit="1", player_does="drags the piece", new_here="dragging" if i == 1 else "nothing", shown_without_words="a hand drags the real piece", forgives="lands from twice the distance", stuck_when="8 s without progress or 3 misses", help_grows="hand, then an offer", way_on="the piece is placed for the player, free", event_name=f"first_{i}" if not offline else "none: no measures", reference_ids="E1") for i in (1, 2, 3)])
     for platform in ("iOS", "Android"):
         gates.append(g("GR", "OFFLINE_START", platform=platform, build="9", status="FAIL"))
         for c in ("CHANGES_SINCE_ROUND", "CLEAN_INSTALL", "OFFLINE_START", "SLOW_SERVICES", "UPDATE_KEEPS", "INTERRUPT", "BUY_AND_RESTORE", "ADS_SAFE", "ALL_LANGUAGES", "STORE_MATCH", "MEASURES_ARRIVE", "WAY_BACK"):
@@ -125,9 +126,17 @@ def cut_questions(root):
 def next_update(root): put(root, "qa/GATE_REPORT.csv", get(root, "qa/GATE_REPORT.csv") + [dict(gate_id="GR", check_id="CLEAN_INSTALL", platform="iOS", build="11", status="FAIL")])
 def old_question(**new): return change("research/QUESTIONS.csv", dict(question_id="Q9"), last_looked="2020-01-01", review_by="2020-01-20", **new)
 never_released = lambda root: put(root, "qa/GATE_REPORT.csv", [])
-SP = "release/STORE_PLAN.csv"; U = "spec/UI_MOMENTS.csv"; P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"
+FS = "spec/FIRST_STEPS.csv"; SP = "release/STORE_PLAN.csv"; U = "spec/UI_MOMENTS.csv"; P = "release/LISTINGS.csv"; W = "release/WEBSITE_PAGES.csv"
 Q, C, G, L = "research/QUESTIONS.csv", "qa/MATURITY_SCORECARD.csv", "qa/GATE_REPORT.csv", "release/LIVE_PLAN.csv"
 BREAKS = [  # stage, what is wrong, how, expected complaint
+    ("content", "first steps not planned", lambda root: put(root, FS, []), "FIRST_STEPS needs every step"),
+    ("content", "stuck player is only told to try again", change(FS, dict(step_id="F2"), way_on="Try again"), "without a way on for a stuck player: F2"),
+    ("content", "no way on and no decision", change(FS, dict(step_id="F2"), way_on="none: it is a hard game"), "without a way on for a stuck player: F2"),
+    ("content", "stuck player has to watch an advert", change(FS, dict(step_id="F2"), way_on="watch an advert and skip"), "must cost nothing: F2"),
+    ("content", "first step explained in words only", change(FS, dict(step_id="F1"), shown_without_words="text on a card"), "only in words: F1"),
+    ("content", "steps cannot be told apart in the measures", change(FS, dict(step_id="F2"), event_name="first_1"), "share the same event_name"),
+    ("content", "newcomers never played it", change(C, dict(check_id="FM5"), status="OPEN"), "First slice: not passed: FM5"),
+    ("content", "row about newcomers removed", drop(C, dict(check_id="FM5")), "Maturity row removed: FM5"),
     ("concept", "profile not filled", lambda r: (r / "spec/GAME_PROFILE.md").write_text("TBD"), "Unfilled template spec/GAME_PROFILE.md"),
     ("concept", "nobody tried the core action", drop(G, dict(check_id="CORE_TEST")), "missing check CORE_TEST"),
     ("concept", "test said stop", change(G, dict(check_id="APPEAL"), observed="STOP weak"), "APPEAL is not GO"),
@@ -266,6 +275,7 @@ HONEST = [  # stage, what a careful person might do, how: must pass
     ("handoff", "store pictures wait for the final look", change("release/STORE_PLAN.csv", dict(done_by="release"), state="NOT_STARTED", done_date="", evidence_path="")),
     ("handoff", "owner asked for the accounts", change("release/STORE_PLAN.csv", dict(item_id="ACCOUNTS"), state="WAITING_OWNER", waiting_for="sign in", asked_owner_date=TODAY, done_date="", evidence_path="")),
     ("release", "ready but not sent yet", change("release/STORE_PLAN.csv", dict(done_by="live"), state="NOT_STARTED", done_date="", evidence_path="")),
+    ("content", "a game that is hard on purpose", both(change("research/DECISIONS.csv", dict(decision_id="D2"), chosen_value="HARD_START: losing teaches"), change(FS, dict(step_id="F2"), way_on="none: D2, back in at once after a loss"))),
     ("release", "video left out by decision", change("release/STORE_PLAN.csv", dict(item_id="VIDEO"), state="NOT_APPLICABLE", waiting_for="D2")),
     ("release", "question retired", old_question(status="RETIRED", what_changed="pictures are uploaded")),
     ("release", "live test in words", change("research/QUESTIONS.csv", dict(question_id="Q1"), status="TESTING", test_in_game="LIVE: L1 on day 7")),

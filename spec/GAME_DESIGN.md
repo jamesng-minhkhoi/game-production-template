@@ -3,7 +3,7 @@ Status: TEMPLATE
 Read `spec/GAME_PROFILE.md` first and replace the neutral words here with this game's own.
 - Core loop: input → feedback → challenge → outcome → reward → upgrade → next session. Enumerate states and exits, online/offline policy.
 - Controls: exact gestures, input arbitration, camera, input feedback, dead zones, accessibility and smallest-screen layouts. Describe active vs automatic tasks.
-- First-time user experience: step-by-step first-run script with triggers, objectives, tutorial dismiss/replay, clear success/fail/recovery, no ad/purchase interruption before demonstrated value.
+- First-time user experience: read `research/FIRST_MINUTES.md`, then plan every step in `spec/FIRST_STEPS.csv`: easier first, then shown on the real object, then a free way on for a stuck player. Also write the step-by-step first-run script with triggers, objectives, tutorial dismiss/replay, clear success/fail/recovery, no ad/purchase interruption before demonstrated value.
 - Content: complete list of units of play and events, kinds of pressure, mechanics taught, exact rules and limits, how computer players or systems behave, results, points to resume from, what unlocks when, and rewards; leave out what the game does not have. Include data tables with IDs and quantities; not a count-only wishlist.
 - Depth table. Fill every cell before scope is locked, or write `none: reason` in a row that has no meaning here; a smaller number than every reference needs a written reason.
 

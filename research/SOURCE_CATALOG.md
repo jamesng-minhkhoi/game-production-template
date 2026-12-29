@@ -6,6 +6,8 @@ These sources seed research; they are not 20-game evidence. Recheck live rules p
 - Rapid testing (RITE): fix a clear problem at once and test the fix with the next person. https://en.wikipedia.org/wiki/RITE_method
 - Google Play testing rule for new personal accounts: https://support.google.com/googleplay/android-developer/answer/14151465?hl=en
 These come from studios with large free games. They support the method (decide the numbers first, stop early, test with real people), not any target number for another kind of game.
+## First minutes
+- Beginnings, guides, difficulty and players who leave: findings, sources and their limits are in `research/FIRST_MINUTES.md`.
 ## UI/art
 - HUD and popups: sources, patterns, tests and method are in `research/UI_CRAFT.md`.
 - Riot, gameplay visual clarity and prioritization: https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/

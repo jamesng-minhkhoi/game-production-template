@@ -7,14 +7,14 @@ p.add_argument("--stage", choices=["template","concept","handoff","ui","content"
 stage=p.parse_args().stage
 SPEC=["PRODUCT_BRIEF","GAME_PROFILE","GAME_DESIGN","GAME_FEEL","HUD_UI_BIBLE","ART_ASSET_BIBLE","SOUND_MUSIC_BIBLE","ECONOMY_MONETIZATION","TECH_ARCHITECTURE","OWNER_INTAKE","PLAN_BUDGET"]
 required=["START_HERE.md","AGENTS.md","CLAUDE.md","CLAUDE_START_PROMPT.md",*[f"spec/{s}.md" for s in SPEC],
- "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md","research/UI_CRAFT.md","research/NAMING.md","tools/name_check.py",
+ "research/RESEARCH_PROTOCOL.md","research/RESEARCH_LOOP.md","research/QUESTIONS.csv","research/BENCHMARK.csv","research/DECISIONS.csv","research/SOURCE_CATALOG.md","research/LESSONS.md","research/UI_CRAFT.md","research/FIRST_MINUTES.md","research/NAMING.md","tools/name_check.py",
  "creative/CREATIVE_PACK.md","creative/ASSET_MANIFEST.csv","creative/AUDIO_CUE_MANIFEST.csv","creative/STORYBOARD.csv","creative/SOCIAL_COPY.md",
  "release/STORE_RUNBOOK.md","release/LIVE_LOOP.md","release/LIVE_PLAN.csv","release/ASO_LOCALIZATION.md","release/KEYWORDS.csv","release/LISTINGS.csv","release/STORE_PLAN.md","release/STORE_PLAN.csv","release/WEBSITE.md","release/WEBSITE_PAGES.csv",
- "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/UI_LOOK_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json","spec/OFFERS.csv","spec/UI_MOMENTS.csv"]
-master=["FM1","FM2","FM3","FM4","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","UI7","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","MK6","GAP1"]
+ "qa/QA_GATES.md","qa/CONCEPT_GATE.md","qa/UI_LOOK_GATE.md","qa/FIRST_LEVEL_GATE.md","qa/MATURITY_LOOP.md","qa/RELEASE_CANDIDATE_GATE.md","qa/MATURITY_SCORECARD.csv","qa/MODULE_ROWS.csv","qa/ROUND_LOG.csv","qa/GATE_REPORT.csv","tools/form_labels.json","spec/OFFERS.csv","spec/UI_MOMENTS.csv","spec/FIRST_STEPS.csv"]
+master=["FM1","FM2","FM3","FM4","FM5","CF1","CF2","CF3","DP1","DP2","DP3","DP4","DP5","DP6","DP7","RT1","RT2","RT3","RT4","RT5","ST1","CH1","VA1","VA2","VA3","VA4","FX1","FX2","FX3","UI1","UI2","UI3","UI4","UI5","UI6","UI7","AU1","AU2","AU3","MN1","MN2","MN3","MN4","LC1","LC2","AC1","PF1","PF2","MK1","MK2","MK3","MK4","MK5","MK6","GAP1"]
 # Rows that a kind of game can make meaningless. Keep the same list in spec/GAME_PROFILE.md.
 NA_OK={"FM4","CF2","CF3","CH1","DP1","DP2","DP3","DP4","DP5","DP6","DP7","ST1","RT1","RT2","RT3","RT4","RT5","MK4","MN1","MN2","MN3","MN4"}
-PROCESS={"AU3","MN1","MN2","FM3","FX1","UI1","UI4","UI5","UI6","UI7","LC2","PF1","PF2","MK2","MK4","GAP1"}
+PROCESS={"AU3","MN1","MN2","FM3","FM5","FX1","UI1","UI4","UI5","UI6","UI7","LC2","PF1","PF2","MK2","MK4","GAP1"}
 SCORED_SLICE={"VA1","VA4","FX2","UI2","AU2"}
 GR_CHECKS=["CHANGES_SINCE_ROUND","CLEAN_INSTALL","OFFLINE_START","SLOW_SERVICES","UPDATE_KEEPS","INTERRUPT","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","STORE_MATCH","MEASURES_ARRIVE","WAY_BACK"]
 GR_NA={"SLOW_SERVICES","BUY_AND_RESTORE","ADS_SAFE","ALL_LANGUAGES","MEASURES_ARRIVE"}
@@ -337,7 +337,24 @@ def check_look():
         if not passed(r): bad("Interface look: no passing evidence for "+c)
         if c=="OWNER_PICK" and not r["observed"]: bad("Interface look: the owner's own words are missing")
         if c in {"BUTTON_STATES","OWNER_PICK"} and (root/r["evidence_path"]).suffix.lower() not in PICTURES: bad("Interface look: evidence must be the picture itself: "+c)
+def check_first_steps():
+    """Every step of the first units is planned, with a way on for a player who is stuck."""
+    steps=rows("spec/FIRST_STEPS.csv"); games={r["evidence_id"] for r in bench if r["kind"]=="game"}
+    hard={d["decision_id"] for d in decisions if d["status"]=="LOCKED" and d["chosen_value"].startswith("HARD_START")}
+    if len(steps)<3: bad("FIRST_STEPS needs every step a new player takes in the first units (at least 3)")
+    for r in steps:
+        id=r["step_id"] or "(no id)"
+        empty=[k for k in ("unit","player_does","new_here","shown_without_words","forgives","stuck_when","help_grows","way_on","event_name") if not r[k]]
+        if empty: bad("First step incomplete: "+id+" ("+", ".join(empty)+")")
+        if re.match(r"(a\s+)?(text|words?|message|label|tooltip|instructions?|dialog(ue)?)\b[\w\s]*$",r["shown_without_words"],re.I) or re.match(r"none\b",r["shown_without_words"],re.I): bad("First step is explained only in words: "+id)
+        if re.match(r"(none|no|not needed|try again|retry|restart|start again|a?\s*hints?|help|wait|later)\b[\s.]*$",r["way_on"],re.I) or re.match(r"none\b",r["way_on"],re.I) and not hard&set(re.findall(r"[\w-]+",r["way_on"])): bad("First step without a way on for a stuck player: "+id)
+        if re.search(r"\b(watch(es|ing)?|adverts?|ads?|buys?|pays?|purchases?|coins|gems)\b",r["way_on"],re.I) and not re.search(r"\b(no|without|never)\b",r["way_on"],re.I): bad("The way on in the first units must cost nothing: "+id)
+        if len(set(ids(r["reference_ids"]))&games)<1: bad("First step needs a game that solves it well: "+id)
+    for k in ("step_id","event_name"):
+        given=[r[k] for r in steps if r[k] and not r[k].casefold().startswith("none")]
+        if len(set(given))<len(given): bad("Two first steps share the same "+k)
 def check_slice():
+    check_first_steps()
     yes=[r for r in latest("GS") if r["check_id"]=="OWNER_YES"]
     if not yes: bad("First slice: no OWNER_YES row in GATE_REPORT")
     for r in yes:
@@ -436,7 +453,7 @@ if stage=="content":
         id=r["check_id"]
         if r["status"]=="NOT_APPLICABLE": continue
         if id in SCORED_SLICE: check_score(r)
-        if id in SCORED_SLICE|{"CF1","FM3","AU3","UI1","UI5","UI6","UI7","MN1","MN2","MN3"}:
+        if id in SCORED_SLICE|{"CF1","FM3","FM5","AU3","UI1","UI5","UI6","UI7","MN1","MN2","MN3"}:
             if r["status"]!="PASS": bad("First slice: not passed: "+id)
             if not evidence(r["evidence_path"]): bad("First slice: no evidence file: "+id)
     check_sources(check_manifest("creative/AUDIO_CUE_MANIFEST.csv","Sound","cue_id"))

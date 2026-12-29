@@ -1,4 +1,12 @@
 # Template changes
+## 2.10 (2026-12-29)
+Reason: the owner found the first levels of a finished game too hard for new players, which costs players and income.
+- New `research/FIRST_MINUTES.md`: easier first, then show, then always a way on; the help ladder; what that means in nine kinds of game and in games that are hard on purpose; evidence with its limits.
+- New `spec/FIRST_STEPS.csv`: every step of the first units, how it is shown without words, what it forgives, and the free way on. The checker needs it from `--stage content`.
+- New scorecard row FM5: four newcomers played by the computer finish the first units. Needed for gate GS, beside the three people of FM3.
+- Lesson L42.
+- Projects started before 2.10: add the two files and row FM5, and expect new errors until the first steps are planned.
+- Known limit: the checker sees that a way on is written down, not that it works; FM5 and FM3 show that. The start numbers are rules of thumb.
 ## 2.9 (2026-12-29)
 Reason: first store pages in 15 languages and first upload, done in the browser.
 - "Fifteen languages in the store pages" in `release/STORE_RUNBOOK.md`: the order that works, and the slips to avoid.

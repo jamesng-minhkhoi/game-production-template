@@ -21,6 +21,23 @@
   "tables": [
    {
     "header": [
+     "Step",
+     "Who"
+    ],
+    "rows": [
+     "Sign in to App Store Connect and Play Console, passwords, passkeys, codes",
+     "Read which account and team is open, its type, age, open notices and the tester rule",
+     "Create the private app record: name, language, app id, free or paid",
+     "Text, category, pictures, website addresses, test groups",
+     "Privacy, data safety, age rating, adverts, export",
+     "Agreements, tax, bank, trader status, identity",
+     "Upload a test build, invite testers",
+     "Send for review, release, change a price or a country"
+    ],
+    "free": false
+   },
+   {
+    "header": [
      "Item",
      "Why early"
     ],

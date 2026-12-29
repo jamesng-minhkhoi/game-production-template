@@ -1,4 +1,11 @@
 # Template changes
+## 2.7 (2026-12-29)
+Reason: the owner asked to ship first and improve later, to have store setup done in the browser, and never to repeat the naming research.
+- New `research/NAMING.md`: measured names from US, UK and Vietnam charts, shapes, rules and method. New `tools/name_check.py`.
+- "Shipping first" in `release/STORE_PLAN.md`: what holds a release and what waits for an update.
+- "Store setup in the browser" in `release/STORE_RUNBOOK.md`: who does which step.
+- Lessons L39 and L40.
+- Known limit: the name check covers the App Store search only; Google Play, the web and trademark registers are checked by hand.
 ## 2.6 (2026-12-29)
 Reason: the owner of a second game had to ask whether store setup, ASO, screenshots and the demo video were done. The instructions were there; the plan and the reports did not show the work.
 - New `release/STORE_PLAN.csv` with 21 jobs every game needs, and `release/STORE_PLAN.md` with the rules.

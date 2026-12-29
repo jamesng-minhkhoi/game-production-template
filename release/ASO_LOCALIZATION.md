@@ -11,6 +11,9 @@ Two jobs: a player who searches finds the game, and the page they open reads as 
 | Search words, names, short texts and descriptions per language | After gate GS, finished in the last maturity round |
 | Test, read results, improve | After release, loop R5 |
 
+## Name
+Use `research/NAMING.md`: chart numbers, shapes, rules and a half-hour method. Do not start that research again.
+
 ## Search words
 1. List what players would type: kind of game, feeling, theme, main action, problem it solves for them. Use the words of real reviews of the closest games, in that language. **Never translate the English list**; people in another country search with other words.
 2. For each phrase, search it in that store and country. Note which games appear, how close they are to ours and how strong they look. If the store shows suggestions, note them. Write only what was seen. Search volumes from paid tools are estimates; name the tool and date.

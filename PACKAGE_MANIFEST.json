@@ -1,13 +1,13 @@
 {
-  "version": "2.6",
+  "version": "2.7",
   "files": {
     "AGENTS.md": {
-      "bytes": 6709,
-      "sha256": "8074b49da53a4d21cef1fba293256edfe7d67ffee50fe01003b5911b6608f6d4"
+      "bytes": 7265,
+      "sha256": "91c0e0877165d54d2dad619e1037076c1ef64dff1485252214126f97ebb365b6"
     },
     "CHANGELOG.md": {
-      "bytes": 8625,
-      "sha256": "b4565acf4a352d863d5929db2508f4b1d921e728ce95158f5e9d857cab12e5e0"
+      "bytes": 9246,
+      "sha256": "2b91746d120b222492e34ee7ddb30c871a41fd732ee25b84b078e98f62b4b195"
     },
     "CLAUDE.md": {
       "bytes": 802,
@@ -18,8 +18,8 @@
       "sha256": "9a9a747db838416c3fcb3c0b52792ef4a64920296067d2118d212d709a29a79d"
     },
     "START_HERE.md": {
-      "bytes": 4630,
-      "sha256": "c980da5bef8c7739410f77d497f13477daa02ba1f50f18315fa112a0ff9d39b1"
+      "bytes": 4699,
+      "sha256": "c6a2f770a6d69530a6c50bc90165944d95f31ad932a2a2971700eb734f549a90"
     },
     "creative/ASSET_MANIFEST.csv": {
       "bytes": 218,
@@ -82,8 +82,8 @@
       "sha256": "0c45c72736fcdc150cb5f5adb9065c8445c8cc789c8f1d6c6e4a180b3031a42a"
     },
     "release/ASO_LOCALIZATION.md": {
-      "bytes": 4945,
-      "sha256": "dac7b3a7638a7059a3fe05d85462a873379dfe91b8b58e0dcf6b1ccb06628b59"
+      "bytes": 5067,
+      "sha256": "0dc79aded8d9223b07cd7555dd9c94c31f8060aeb01a9f8ab5e73151b8327092"
     },
     "release/KEYWORDS.csv": {
       "bytes": 138,
@@ -102,16 +102,16 @@
       "sha256": "1f81403cf44cd332bf373e3af00c9d8d1a2db7d09c8af29647afdf94f1c9a430"
     },
     "release/STORE_PLAN.csv": {
-      "bytes": 4651,
-      "sha256": "e0a85456fff11184434d589ed6ace3600590f417a8ebb2d7f2ead723db36a6ad"
+      "bytes": 4703,
+      "sha256": "b9bb796836ca756792ff676f9251d3eee1b44feed7c93fd3a04f272e845dbb9f"
     },
     "release/STORE_PLAN.md": {
-      "bytes": 2019,
-      "sha256": "a94364bbe7a97838253bc9d28366e69e319c9f9901ae23803ec6f5b0abe86b07"
+      "bytes": 3407,
+      "sha256": "2b77b0790b6cca953580659b5336ca40c2848ec66e5b532bdcc9f672a61ea5eb"
     },
     "release/STORE_RUNBOOK.md": {
-      "bytes": 5146,
-      "sha256": "376640b913ad51354c1784161fdd21c7404a05da87ac8b9d3fc5fdd27f32e7f8"
+      "bytes": 6677,
+      "sha256": "133b1fb981db59804e94aa5c532acaf8db5037bdf65067734fac31cbcce1ab48"
     },
     "release/WEBSITE.md": {
       "bytes": 5548,
@@ -130,8 +130,12 @@
       "sha256": "8c52c93b4d882be14048ff9827eff9df13dbb1a274bc2aa71c550322316bc14d"
     },
     "research/LESSONS.md": {
-      "bytes": 9018,
-      "sha256": "5cd5735200a8d8deb0c1f1cb1c99705f071fe9aefa87426a79e29158009af818"
+      "bytes": 9677,
+      "sha256": "36159b2197748de9d2dfb2fd46719da20bd82570f4e4eca0b4a10de32acf235a"
+    },
+    "research/NAMING.md": {
+      "bytes": 5342,
+      "sha256": "a8f864c12e879ef650e45b0ef7bb3c8d9b735351598cca585742be2d144d6934"
     },
     "research/QUESTIONS.csv": {
       "bytes": 252,
@@ -206,12 +210,16 @@
       "sha256": "f5a62aa84e862f11ec1586b9733926ae3d2e23497c84ec9ebe1476c5065a0137"
     },
     "tools/check_handoff.py": {
-      "bytes": 40776,
-      "sha256": "0da9155fc699b60b122a833e339e3fd38bfd5a7871ca183fd21f33a4cb0997b5"
+      "bytes": 40819,
+      "sha256": "2eeef4ea792d05f16437b47e8ed3438eaff654335f1d8fddebf8becceecb81f6"
     },
     "tools/form_labels.json": {
-      "bytes": 7424,
-      "sha256": "54911dc979410f1d78fba2bf3bf7bea284f338063e0520a85dde4a521f5d5d23"
+      "bytes": 8055,
+      "sha256": "fc04e9b9ad32701725a62d72a0a46bb0b0089d33889d44fbbb34d544632feafe"
+    },
+    "tools/name_check.py": {
+      "bytes": 2500,
+      "sha256": "57476a96c18d7bdbea4366057af8526b778f54a7c7aa2d329b4fe336979b621b"
     },
     "tools/test_checker.py": {
       "bytes": 33850,

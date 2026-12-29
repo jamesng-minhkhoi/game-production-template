@@ -15,6 +15,18 @@ Two games had good instructions for store pages, search words, pictures and vide
 5. Ask for all owner steps of the coming stage in one message, early. Accounts, testers and contracts take days or weeks.
 6. Several branches or helpers: say which version of the game the pictures, video and text belong to. Do not make them from a version that will not ship.
 
+## Shipping first
+The owner's standing priority (2026-12-29): get the game into both stores, then improve it. Offer it at intake; the owner locks it as `D-SHIP-FIRST`. A small honest game in the stores teaches more than another round of polish.
+
+**Holds a release, always:** crashes and lost saves; a player who gets stuck; a store rule or a false answer in a store form; a claim or picture that the build does not show; money or adverts that do not work; the account owner's own steps; the final yes to submit.
+
+**Does not hold it:** maturity scores, extra content, more languages, a wide trailer, social posts, a sold product that is not ready (leave it out of version 1), a finer look. Write each as a row with a planned update, and tell the owner what was left out.
+
+- Version 1 is free, without adverts or purchases, unless the owner wants otherwise: that removes contracts, products, consent and most form answers.
+- Order the work by waiting time: accounts, testers and the private store records first, then the build, then pictures and text.
+- The owner may accept a risk, such as sound licences nobody has checked. Record it as accepted by the owner, never as verified, say in one sentence what could go wrong, and check it after release.
+- The checker still lists the open rows at `--stage release`. That is right: report them as "left for an update", do not mark them passed.
+
 ## What may start before the look is final
 | Now | After gate GS and the final look |
 |---|---|

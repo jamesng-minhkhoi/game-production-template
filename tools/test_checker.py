@@ -46,7 +46,7 @@ def fill(root, skip=frozenset(), modules="adverts", offline=False, silent=False)
     ev = "qa/evidence/round-3/a.txt"; days = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
     put(root, "research/BENCHMARK.csv", [dict(evidence_id=f"E{i}", kind="game" if i < 20 else "official", title=f"Title {i}", studio="S", observed_date=TODAY, decision_family="design;market;monetization;ux", source_url="u", observation="o", limitation="l") for i in range(22)])
     dec = lambda id, family, value, why: dict(decision_id=id, decision_family=family, chosen_value=value, alternatives="b", evidence_ids="E1;E2", reasoning=why, acceptance_check="c", status="LOCKED")
-    put(root, "research/DECISIONS.csv", [dec("D1", "design", "a", "r"), dec("D2", "design", "a", "r"), dec("D5", "monetization", "a", "r"), dec("D6", "ux", "a", "r"), dec("D3", "owner", "a", f"OWNER {TODAY}: yes please")] + ([dec("D4", "owner", "SILENT", f"OWNER {TODAY}: no sound")] if silent else []))
+    put(root, "research/DECISIONS.csv", [dec("D1", "design", "a", "r"), dec("D2", "design", "a", "r"), dec("D5", "monetization", "a", "r"), dec("D6", "ux", "a", "r"), dec("D3", "owner", "a", f"OWNER {TODAY}: yes please"), dec("D7", "owner", "LANGUAGES en, pt-BR", f"OWNER {TODAY}: these two only")] + ([dec("D4", "owner", "SILENT", f"OWNER {TODAY}: no sound")] if silent else []))
     q = lambda i: dict(question_id=f"Q{i}", loop=f"R{i}", type="judgement", decision_family="design", question="q", decision_at_stake="d", what_would_change_it="w", evidence_for="E1", evidence_against="E2" if i % 2 else "NONE_FOUND: searched ten games and two talks", sources_checked="6", last_changed_at_source="4", answer="a", confidence="HIGH", decision_id="D1", test_in_game="t", test_result="r", last_looked=TODAY, review_by=LATER, status="CONFIRMED")
     earn = dict(q(1), question_id="Q8", decision_family="monetization", decision_id="D5")
     aso = dict(q(4), question_id="Q7", decision_family="aso")
@@ -209,6 +209,8 @@ BREAKS = [  # stage, what is wrong, how, expected complaint
     ("handoff", "advert without similar games", change("spec/OFFERS.csv", dict(kind="advert"), reference_ids="E1"), "at least two games"),
     ("release", "refund never tried", drop(G, dict(check_id="RESTORE_REFUND")), "missing check RESTORE_REFUND"),
     ("release", "no earning measure", change(L, {}, area="return"), "area earning"),
+    ("handoff", "languages left out without asking", drop("research/DECISIONS.csv", dict(decision_id="D7")), "Launch languages left out without a LOCKED owner decision"),
+    ("handoff", "languages left out by a mere idea", change("research/DECISIONS.csv", dict(decision_id="D7"), status="HYPOTHESIS"), "Launch languages left out without a LOCKED owner decision"),
     ("release", "one language without a page", drop(P, dict(store="android", language="pt-BR")), "No store page text for android pt-br"),
     ("release", "nobody searched in one language", drop("release/KEYWORDS.csv", dict(language="pt-BR")), "five searched phrases for ios pt-br (0)"),
     ("release", "name too long", change(P, dict(store="ios"), app_name="Q" * 31), "name has 31 of 30"),

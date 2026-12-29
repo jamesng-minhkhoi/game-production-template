@@ -10,7 +10,7 @@ If an answer is still missing after the first message, write `ASSUMED: <safest c
 | 2 | Is each one signed in on this computer, including the build tool? Does the developer account have the needed role? | TBD |
 | 3 | Legal name and address to show publicly, support email, website address and host (default: a free Cloudflare Pages address; Vercel's free plan does not allow commercial use) | TBD |
 | 4 | Test phones, including the oldest one to support, and test people with their emails | TBD |
-| 5 | Launch countries and languages; who can check each language | TBD |
+| 5 | Launch countries; languages: all 15 usual ones (`release/ASO_LOCALIZATION.md`) unless you say otherwise; who can check each language | TBD |
 | 6 | Three games it should feel like, and three it must not look like | TBD |
 | 7 | Quality or date first? What may be cut if time runs out? | TBD |
 | 8 | Monthly spending limit, including the reviewer's usage credits | TBD |

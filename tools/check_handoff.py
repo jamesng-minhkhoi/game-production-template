@@ -67,10 +67,14 @@ ACCOUNTS="Players have accounts"
 def uses(module): return bool(re.match(r"yes\b",profile_answer(MODULES[module])))
 def platforms(): return [w.strip() for w in re.split(r"[,;/&+]|\band\b",profile_answer("Platforms at launch")) if w.strip()]
 def languages(): return [w.strip() for w in re.split(r"[,;/&+]|\band\b",profile_answer("Launch languages")) if w.strip()]
+# Every game speaks these from its first release, unless the owner decided otherwise (release/ASO_LOCALIZATION.md).
+USUAL_LANGUAGES=["en","es","pt-BR","fr","de","it","ru","pl","tr","id","vi","ja","ko","zh-Hans","zh-Hant"]
 def check_profile():
     check_filled("spec/GAME_PROFILE.md")
     if not platforms() or any(x not in {"ios","android"} for x in platforms()): bad("Platforms at launch must be iOS, Android or both; found: "+(", ".join(platforms()) or "nothing"))
     if not languages() or any(not re.fullmatch(r"[a-z]{2,3}(-[a-z0-9]{2,4})*",x) for x in languages()): bad("Launch languages must be codes such as en, ja, pt-BR")
+    absent=[x for x in USUAL_LANGUAGES if x.casefold() not in languages()]
+    if absent and not any(d["status"]=="LOCKED" and d["decision_family"].casefold()=="owner" and d["chosen_value"].startswith("LANGUAGES") for d in decisions): bad("Launch languages left out without a LOCKED owner decision whose value begins with LANGUAGES: "+", ".join(absent))
     for question in [*MODULES.values(),ACCOUNTS]:
         if not re.match(r"(yes|no)\b",profile_answer(question)): bad("Answer yes or no in GAME_PROFILE: "+question)
 

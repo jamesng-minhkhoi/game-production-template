@@ -11,6 +11,16 @@ Two jobs: a player who searches finds the game, and the page they open reads as 
 | Search words, names, short texts and descriptions per language | After gate GS, finished in the last maturity round |
 | Test, read results, improve | After release, loop R5 |
 
+## Languages every game speaks
+The default from the first release, without asking: `en, es, pt-BR, fr, de, it, ru, pl, tr, id, vi, ja, ko, zh-Hans, zh-Hant`. Leave some out only when the owner says so (a LOCKED `owner` decision, value beginning `LANGUAGES`) or the game itself cannot be moved into a language. Arabic, Hebrew, Hindi and Thai come next; they need right-to-left layout or letter shaping, so decide on them before the interface is built.
+
+- **From the first screen on:** all text in one file per language, by key. No text in pictures or code. No sentence glued together from pieces; placeholders have names. Names of things stand in sentences that work without changing their ending.
+- **Letters:** check that the fonts have every sign of every language. Chinese, Japanese and Korean need fonts of their own; the same sign looks different in each. Chinese and Japanese lines break without spaces, so layout code must not wait for one.
+- **Which language:** the phone's; English for all others. Tell the build which languages it has (`CFBundleLocalizations` on iPhone, `localeConfig` on Android), or the store lists only one.
+- **Automatic check for each file:** same keys, same placeholders, no text left in English by mistake, length beside English, different things keep different names.
+- **Look at it:** play the automatic tour in German or Russian (long words) and in Japanese, at the smallest screen and largest text.
+- **Do it after the finished slice** and before store pictures: earlier, every changed sentence is changed 15 times.
+
 ## Name
 Use `research/NAMING.md`: chart numbers, shapes, rules and a half-hour method. Do not start that research again.
 
@@ -42,7 +52,7 @@ Limits read on 2026-12-27; look them up again as `fact` questions in loop R4:
 - The same languages in the page, the pictures, the game, the purchases, notifications, the support answer and the privacy page. If one is not translated, say so in `LISTINGS.csv` and decide on purpose.
 - Pictures: headline and the game screen inside the picture are both in that language. Check line breaks, thick characters and right-to-left layouts by looking.
 - Numbers, dates, money and names follow the country. Check colours, gestures, symbols and jokes with someone from there.
-- A fluent speaker who did not write the text reads page and pictures (`checked_by`). A machine may write a draft. A language nobody can check is left out of this release.
+- Someone who did not write the text reads page and pictures (`checked_by`): best a fluent speaker, otherwise a second model that sees the text fresh. A machine may write the text. Not having a fluent speaker does not hold back a language; name such languages to the owner and correct them in updates. Exception: word games, humour and anything about law or health need a fluent person.
 - Without our own text, Google Play may show players a machine translation. That is not a localized page.
 
 ## After release

@@ -1,4 +1,12 @@
 # Template changes
+## 2.8 (2026-12-29)
+Reason: the owner tried a finished game and found it in English only. All popular languages are now the default.
+- "Languages every game speaks" in `release/ASO_LOCALIZATION.md`: 15 languages and how to build for them.
+- The checker names each usual language that is missing, unless a LOCKED owner decision begins with `LANGUAGES`.
+- A language no longer waits for a fluent speaker; it is checked automatically and by a second reader, and named to the owner.
+- Lesson L41.
+- Projects started before 2.8: add the languages, or record the owner's decision.
+- Known limit: Arabic, Hebrew, Hindi and Thai are not in the default, because they need layout or letter work.
 ## 2.7 (2026-12-29)
 Reason: the owner asked to ship first and improve later, to have store setup done in the browser, and never to repeat the naming research.
 - New `research/NAMING.md`: measured names from US, UK and Vietnam charts, shapes, rules and method. New `tools/name_check.py`.

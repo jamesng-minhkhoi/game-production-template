@@ -1,25 +1,25 @@
 {
-  "version": "2.12",
+  "version": "2.13",
   "files": {
     "AGENTS.md": {
-      "bytes": 7567,
-      "sha256": "be47d376046191c5c35528e293fa22ba19638ad9373961bf8e8c3e33f84d6ba4"
+      "bytes": 8088,
+      "sha256": "2280fb6a1bbcb636d2f0e1357b9a484cfa917c8e80be73e00d03169ca76feee8"
     },
     "CHANGELOG.md": {
-      "bytes": 12688,
-      "sha256": "b3ebe92ed6cb6ff4f499ab296c423421124e940e6aa450b53abfb8b9cfd14fce"
+      "bytes": 13890,
+      "sha256": "8ac5e8ab40fc4ee3b9365c4e0074cadbe3e0d7155a3aa1859019893f03a23153"
     },
     "CLAUDE.md": {
-      "bytes": 802,
-      "sha256": "19839db8c65110cb7dced39a7a79fdc5413202a23691e542e0f44741113e6aae"
+      "bytes": 823,
+      "sha256": "d16f3e9a17415ac04a2f96dc4fafa84e579dd9628b3dcc995ca53bad6ecada2f"
     },
     "CLAUDE_START_PROMPT.md": {
-      "bytes": 3450,
-      "sha256": "9a9a747db838416c3fcb3c0b52792ef4a64920296067d2118d212d709a29a79d"
+      "bytes": 3643,
+      "sha256": "f64af7235b23bb3372bba1639a70edfcb6b5578b54da0021c77c065b831f2c99"
     },
     "START_HERE.md": {
-      "bytes": 4731,
-      "sha256": "e1a3f89a59eb5e1ece7836bc66d0baaa9be6ed635b26beb6cbaccbcddb382f11"
+      "bytes": 4920,
+      "sha256": "1984acb64b662be737addb222478ddaed38a5c90663caaf7bcc678625ceff046"
     },
     "creative/ASSET_MANIFEST.csv": {
       "bytes": 218,
@@ -41,37 +41,41 @@
       "bytes": 183,
       "sha256": "9175645fc6eed56837071a6d0b931ab049d0bf64ce8e6778808e391897cef95c"
     },
+    "qa/ART_LOOK_GATE.md": {
+      "bytes": 4290,
+      "sha256": "b5f8eebc4765a87bfd9e3a97a8201b5b421c997a0c1f049f02b7fc554e104fe7"
+    },
     "qa/CONCEPT_GATE.md": {
       "bytes": 1757,
       "sha256": "7bd3fc8e6c8a09b4606c65d91ab95a39093002b1ae93e46f687e929999f2b0d3"
     },
     "qa/FIRST_LEVEL_GATE.md": {
-      "bytes": 4467,
-      "sha256": "63ab24b521f0f8fff41d1b63f2f0d986ac025dd5a0a9cb19cb22780abe022c9b"
+      "bytes": 4567,
+      "sha256": "5fc30694bfe945444b74cf7432946eff3f04166999dd80c548181714088dea18"
     },
     "qa/GATE_REPORT.csv": {
       "bytes": 127,
       "sha256": "3650938c25a573ca1d05eaa76318018d19620a5ea8ddfc66a6b52a335777a239"
     },
     "qa/MATURITY_LOOP.md": {
-      "bytes": 7240,
-      "sha256": "5ada9dede7abf7e3866a71f7bf6ca325fc748591658dcaeba092218b7177fdb1"
+      "bytes": 7575,
+      "sha256": "3701cfc08eef3f497fd615f4159530775820811bd91e2b0ca7e349cdc4bbc7d3"
     },
     "qa/MATURITY_SCORECARD.csv": {
-      "bytes": 10944,
-      "sha256": "87516875202c0f1e1666390354e699569ad3f7b8414012deb854432a39ca46be"
+      "bytes": 11173,
+      "sha256": "4a8309ab58d1e8c264fddfdde9c2bbbac9653a23dbf5de6be0f8bfdb0567fe4b"
     },
     "qa/MODULE_ROWS.csv": {
       "bytes": 2831,
       "sha256": "80317d351a0e1e2aad7975fdb6be257fd7b7e274ab66a30672407c4781c8339d"
     },
     "qa/QA_GATES.md": {
-      "bytes": 5068,
-      "sha256": "974003ac47d77140d2d6d9879a776dfcc48f1bbddd46e9b92b2724d448cfb701"
+      "bytes": 5378,
+      "sha256": "9bc8ce96d92c0f7d9dd83a53299039709885ade724abd64ccb202d41cd5d59ed"
     },
     "qa/RELEASE_CANDIDATE_GATE.md": {
-      "bytes": 3573,
-      "sha256": "e56d2b03d4a167a6f9e3c42d2ea011236df03b72d83ac1aeeff37b93c4e584a7"
+      "bytes": 3765,
+      "sha256": "4140ffa90e5d8e97113b21567be8ce23539cf4ab85f2742188bcfb71cf2ffe6f"
     },
     "qa/ROUND_LOG.csv": {
       "bytes": 194,
@@ -125,6 +129,10 @@
       "bytes": 101,
       "sha256": "b35bd0131138cb01d6594b73c32cae3754f960f0323f8c27f04bdc485b415d16"
     },
+    "research/ART_CRAFT.md": {
+      "bytes": 4051,
+      "sha256": "5c396947671ffb734b5186580784d802e37b13e8919c37e938afa907e5be8582"
+    },
     "research/BENCHMARK.csv": {
       "bytes": 215,
       "sha256": "4702e403adf119cd92a76db350f72b754827dc30a48740e181d41d412a54d395"
@@ -138,8 +146,8 @@
       "sha256": "1ae62e379250013e5f7354b614301909d593c1bca612d11be9143441a3f7eae0"
     },
     "research/LESSONS.md": {
-      "bytes": 11301,
-      "sha256": "06a6c380f9ccc71408de9ef3b94a25dc61455293bdf42ba3a7ded1ef1cc368ac"
+      "bytes": 11977,
+      "sha256": "b70fc2366e2df864c860dac6e6e5c13256937b4e912964f90e37a5e26d7841e4"
     },
     "research/NAMING.md": {
       "bytes": 5342,
@@ -170,8 +178,8 @@
       "sha256": "6926bfa4469d3cf2c0e247d263f15e998ab7a655e81b12854ff4abeef503d5ee"
     },
     "spec/ART_ASSET_BIBLE.md": {
-      "bytes": 2703,
-      "sha256": "e60ff749c7813bb61abae2b42117c04c8888765a4c8b503dce2f2fea67659fbc"
+      "bytes": 2951,
+      "sha256": "ad6bbbbf24b8df9d644f0236bd694bfef21348c929148f5f9172e1caeb40be55"
     },
     "spec/ECONOMY_MONETIZATION.md": {
       "bytes": 4869,
@@ -197,13 +205,17 @@
       "bytes": 5875,
       "sha256": "68c24aab04bdb995239a8a008a1bac9d718d56e1332fb40e801e6526af7726f9"
     },
+    "spec/MATERIALS.csv": {
+      "bytes": 84,
+      "sha256": "f12946505076d1ffb6b9983ac0d2b82d7d48dd677c5aef432d20cbca6f3bb9eb"
+    },
     "spec/OFFERS.csv": {
       "bytes": 143,
       "sha256": "66c761f24afaa39bdbc88e4a6be4a8061a18ca4ad8e2df95b2872982c631692d"
     },
     "spec/OWNER_INTAKE.md": {
-      "bytes": 2889,
-      "sha256": "84da5ea5ea234f386e12c482957c634a522f7b846c31a4ad6af99529b4b4a8db"
+      "bytes": 3009,
+      "sha256": "130a7900a6ca99d2f61a3f12bc7a2b937b050e22c52612bc93ce07f5145ac9fc"
     },
     "spec/PLAN_BUDGET.md": {
       "bytes": 875,
@@ -226,8 +238,8 @@
       "sha256": "f5a62aa84e862f11ec1586b9733926ae3d2e23497c84ec9ebe1476c5065a0137"
     },
     "tools/check_handoff.py": {
-      "bytes": 45017,
-      "sha256": "98e50ed679003ab0b6bd5e46d55925c7dabe62628d8feeee6ea64cd913fa0085"
+      "bytes": 48178,
+      "sha256": "0b7aebc59c37e9286de9e58da8a11aa1e00055693c02564d1ca5b400a07314fc"
     },
     "tools/form_labels.json": {
       "bytes": 8055,
@@ -238,8 +250,8 @@
       "sha256": "57476a96c18d7bdbea4366057af8526b778f54a7c7aa2d329b4fe336979b621b"
     },
     "tools/test_checker.py": {
-      "bytes": 37904,
-      "sha256": "0b82d4d1c97e58d4d8a310fecf493eb3af47780669cd340f4abe92475bc6fabf"
+      "bytes": 41583,
+      "sha256": "ecf673acf64f4b0231892610dc0457e5436a97355aa9030e0b2a580da91fee77"
     },
     "tools/update_manifest.py": {
       "bytes": 1872,

@@ -18,7 +18,7 @@ If an answer is still missing after the first message, write `ASSUMED: <safest c
 | 10 | What must always be asked: spending, legal terms, public release, messages to people, deleting files. Anything else? | TBD |
 | 11 | How long should a player still find something new: days, months or years? Are ranked play, seasons, or playing against others wanted, now or later? | TBD |
 | 12 | Which picture, 3D and sound tools may be used, and which one takes over when the first runs out of credits? | TBD |
-| 13 | What do you want to see before it is built? Default: every new look, character and screen style; not fixes or balance. If you do not answer, should the lead wait (default) or build the recommended look? | TBD |
+| 13 | What do you want to see before it is built? Default: every new look, character and screen style; not fixes or balance. Is there an approved picture the game must match (default: matched exactly, with a different finish for each material)? If you do not answer, should the lead wait (default) or build the recommended look? | TBD |
 | 14 | Is this a game to finish, or one to return to for months? If to return: what may players collect or work towards for a long time, may any of it make them stronger, and may that be sold? Recommended for long games: always possible for free, in weeks to months | TBD |
 | 15 | How should it earn: purchases, ads, paid once, or not decided? If not decided, the lead recommends one from the closest games | TBD |
 

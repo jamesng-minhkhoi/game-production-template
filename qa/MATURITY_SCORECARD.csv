@@ -25,6 +25,7 @@ VA1,Art,"Independent score for art on current captures, beside three leading gam
 VA2,Art,Does the focus of play look good and stand out at real phone size?,Recognised at once in the busiest capture,,,,,,,,OPEN,,,
 VA3,Art,Does the screen feel alive when nothing happens?,"Idle motion in the setting, the focus and the home screen; calm where the game needs concentration",,,,,,,,OPEN,,,
 VA4,Art,"Independent score for the setting (world, board, table or background: light, material, detail, depth) on video, beside three leading games",8 or higher; no area that looks unfinished. Empty space on purpose is fine when the reviewer calls it intended,,,,,,,,OPEN,,,
+VA5,Art,"Does the running game match the approved picture side by side, and does each material have its own finish?","Gate GA passed on the current look; every difference repaired or accepted by name by the owner",,,,,,,,OPEN,,,
 FX1,Effects,Does every row of the feel table have its effect in the game?,100% of rows in spec/GAME_FEEL.md captured,,,,,,,,OPEN,,,
 FX2,Effects,"Independent score for effects and feedback on video: does the core action feel good, and does the payoff feel big?",8 or higher,,,,,,,,OPEN,,,
 FX3,Effects,"At the busiest moment, can the focus, the pressure and the next useful action still be told apart?","Yes on the smallest phone, also with color-blind settings",,,,,,,,OPEN,,,
